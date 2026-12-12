@@ -253,7 +253,7 @@ b.fn{font-size:min(var(--fb),calc(100cqw / var(--n,1)))!important}
 <div class="app">
 <header class="hud">
 <div class="pill" aria-label="のこりの ジュース"><svg aria-hidden="true"><use href="#i-juice"/></svg><span id="uLives">20</span></div>
-<div class="pill" aria-label="コイン"><svg aria-hidden="true"><use href="#i-coin"/></svg><span id="uCoins">0</span></div>
+<div class="pill" aria-label="キャッツ"><svg aria-hidden="true"><use href="#i-coin"/></svg><span id="uCoins">0</span></div>
 <div class="pill" aria-label="ウェーブ"><svg aria-hidden="true"><use href="#i-flag"/></svg><span id="uWave">0/12</span></div>
 <span class="sp"></span>
 <button class="ib" id="bSnd" aria-label="おと"><svg aria-hidden="true"><use id="sndUse" href="#i-snd"/></svg></button>
@@ -1718,19 +1718,19 @@ const THEMES=[
  {name:'うら',bg:'#2a0e1c',grass:'#6a3048',grass2:'rgba(255,190,210,.06)',tuft:'rgba(40,10,25,.45)',fl:['#e8304a','#ff6a5a','#ffb0c0'],fn:120,tree:['#c8283c','#e04a3a','#a82030'],sky:[1.35,1.4,'#ffb0b0'],hg:'#4a1a2a',slab:'#5a2a2a',hill:'#6a2038',deco:['torii','tourou','nekozo','tourou'],wx:'redleaf',pat:'leaves',pg:['#2a0a16','#3e1020','#5a1a2c']}
 ];
 const STAGES=[
- {name:'まちの えき',theme:0,boss:'golem',path:[[1,-1],[1,2],[7,2],[7,5],[1,5],[1,8],[7,8],[7,10],[4,10],[4,12]],waves:8,mul:1.3,spd:1,coins:130,skip:0,cnt:1,ros:{a:['slime','mouse'],f:['bee'],t:['bug']}},
- {name:'はなばたけ',theme:1,boss:'hanao',path:[[7,-1],[7,3],[1,3],[1,6],[7,6],[7,9],[1,9],[1,12]],waves:9,mul:1.55,spd:1,coins:140,skip:0,cnt:1,ros:{a:['mouse','slime'],f:['bee','bat'],t:['bug']}},
- {name:'もりの こみち',theme:2,boss:'troll',path:[[7,-1],[7,1],[1,1],[1,4],[5,4],[5,7],[2,7],[2,10],[6,10],[6,12]],waves:10,mul:1.95,spd:1,coins:150,skip:1,cnt:1,ros:{a:['frog','slime'],f:['bat','bee'],t:['snail','bug']}},
- {name:'うみべの せんろ',theme:3,boss:'tako',path:[[4,-1],[4,2],[1,2],[1,6],[7,6],[7,10],[4,10],[4,12]],waves:10,mul:2.15,spd:1.04,coins:170,skip:1,cnt:1.1,ros:{a:['crab','slime','mouse'],f:['bat','bee'],t:['crab','bug']}},
- {name:'もみじの やま',theme:4,boss:'pump',path:[[1,-1],[1,9],[4,9],[4,3],[7,3],[7,12]],waves:11,mul:3,spd:1.06,coins:190,skip:2,cnt:1.15,ros:{a:['mouse','frog','slime'],f:['bat','bee'],t:['kslime','snail']}},
- {name:'あめの えき',theme:5,boss:'kappa',path:[[6,-1],[6,2],[2,2],[2,5],[6,5],[6,8],[2,8],[2,12]],waves:11,mul:3.5,spd:1.08,coins:210,skip:2,cnt:1.2,ros:{a:['frog','slime','mouse'],f:['bat','bee'],t:['snail','kslime']}},
- {name:'さばくの せんろ',theme:6,boss:'mummy',path:[[1,-1],[1,3],[7,3],[7,7],[3,7],[3,12]],waves:12,mul:3.9,spd:1.1,coins:240,skip:2,cnt:1.25,ros:{a:['mouse','crab','slime'],f:['bee','bat'],t:['bug','crab']}},
- {name:'ゆきやま',theme:7,boss:'yuki',path:[[7,-1],[7,4],[2,4],[2,8],[6,8],[6,12]],waves:12,mul:4.2,spd:1.12,coins:270,skip:3,cnt:1.3,ros:{a:['penguin','slime','mouse'],f:['bat','bee'],t:['kslime','bug']}},
- {name:'よるの まち',theme:8,boss:'vamp',path:[[2,-1],[2,5],[6,5],[6,9],[3,9],[3,12]],waves:12,mul:5.2,spd:1.14,coins:300,skip:3,cnt:1.35,ros:{a:['mouse','frog','slime'],f:['ghost','bat'],t:['snail','bug']}},
- {name:'なつまつり',theme:9,boss:'oni',path:[[6,-1],[6,3],[2,3],[2,7],[6,7],[6,12]],waves:12,mul:6,spd:1.16,coins:330,skip:4,cnt:1.4,ros:{a:['frog','penguin','mouse'],f:['ghost','bee'],t:['kslime','crab']}},
- {name:'ゆうやけ こうえん',theme:10,boss:'dragon',path:[[4,-1],[4,4],[7,4],[7,8],[1,8],[1,12]],waves:12,mul:6.3,spd:1.18,coins:360,skip:4,cnt:1.45,ros:{a:['penguin','mouse','slime','frog'],f:['bee','ghost','bat'],t:['crab','snail']}},
- {name:'ほしぞらの えき',theme:11,boss:'maou',path:[[1,-1],[1,6],[7,6],[7,12]],waves:12,mul:7.6,spd:1.2,coins:400,skip:5,cnt:1.5,ros:{a:['slime','mouse','frog','penguin'],f:['ghost','bee','bat'],t:['kslime','crab','snail','bug']}},
- {name:'ねこの みやこ',theme:12,boss:'neko',secret:1,path:[[7,-1],[7,1],[1,1],[1,3],[7,3],[7,5],[1,5],[1,7],[7,7],[7,9],[1,9],[1,12]],waves:15,wsc:11/14,mul:11,spd:1.25,coins:450,skip:3,cnt:1.6,ros:{a:['penguin','frog','mouse','slime'],f:['ghost','bat','bee'],t:['kslime','snail','crab']}}
+ {name:'まちの えき',theme:0,boss:'golem',path:[[1,-1],[1,2],[7,2],[7,5],[1,5],[1,8],[7,8],[7,10],[4,10],[4,12]],waves:8,mul:1.3,spd:1,coins:330,skip:0,cnt:1,ros:{a:['slime','mouse'],f:['bee'],t:['bug']}},
+ {name:'はなばたけ',theme:1,boss:'hanao',path:[[7,-1],[7,3],[1,3],[1,6],[7,6],[7,9],[1,9],[1,12]],waves:9,mul:1.55,spd:1,coins:340,skip:0,cnt:1,ros:{a:['mouse','slime'],f:['bee','bat'],t:['bug']}},
+ {name:'もりの こみち',theme:2,boss:'troll',path:[[7,-1],[7,1],[1,1],[1,4],[5,4],[5,7],[2,7],[2,10],[6,10],[6,12]],waves:10,mul:1.95,spd:1,coins:350,skip:1,cnt:1,ros:{a:['frog','slime'],f:['bat','bee'],t:['snail','bug']}},
+ {name:'うみべの せんろ',theme:3,boss:'tako',path:[[4,-1],[4,2],[1,2],[1,6],[7,6],[7,10],[4,10],[4,12]],waves:10,mul:2.15,spd:1.04,coins:370,skip:1,cnt:1.1,ros:{a:['crab','slime','mouse'],f:['bat','bee'],t:['crab','bug']}},
+ {name:'もみじの やま',theme:4,boss:'pump',path:[[1,-1],[1,9],[4,9],[4,3],[7,3],[7,12]],waves:11,mul:3,spd:1.06,coins:390,skip:2,cnt:1.15,ros:{a:['mouse','frog','slime'],f:['bat','bee'],t:['kslime','snail']}},
+ {name:'あめの えき',theme:5,boss:'kappa',path:[[6,-1],[6,2],[2,2],[2,5],[6,5],[6,8],[2,8],[2,12]],waves:11,mul:3.5,spd:1.08,coins:410,skip:2,cnt:1.2,ros:{a:['frog','slime','mouse'],f:['bat','bee'],t:['snail','kslime']}},
+ {name:'さばくの せんろ',theme:6,boss:'mummy',path:[[1,-1],[1,3],[7,3],[7,7],[3,7],[3,12]],waves:12,mul:3.9,spd:1.1,coins:440,skip:2,cnt:1.25,ros:{a:['mouse','crab','slime'],f:['bee','bat'],t:['bug','crab']}},
+ {name:'ゆきやま',theme:7,boss:'yuki',path:[[7,-1],[7,4],[2,4],[2,8],[6,8],[6,12]],waves:12,mul:4.2,spd:1.12,coins:470,skip:3,cnt:1.3,ros:{a:['penguin','slime','mouse'],f:['bat','bee'],t:['kslime','bug']}},
+ {name:'よるの まち',theme:8,boss:'vamp',path:[[2,-1],[2,5],[6,5],[6,9],[3,9],[3,12]],waves:12,mul:5.2,spd:1.14,coins:500,skip:3,cnt:1.35,ros:{a:['mouse','frog','slime'],f:['ghost','bat'],t:['snail','bug']}},
+ {name:'なつまつり',theme:9,boss:'oni',path:[[6,-1],[6,3],[2,3],[2,7],[6,7],[6,12]],waves:12,mul:6,spd:1.16,coins:530,skip:4,cnt:1.4,ros:{a:['frog','penguin','mouse'],f:['ghost','bee'],t:['kslime','crab']}},
+ {name:'ゆうやけ こうえん',theme:10,boss:'dragon',path:[[4,-1],[4,4],[7,4],[7,8],[1,8],[1,12]],waves:12,mul:6.3,spd:1.18,coins:560,skip:4,cnt:1.45,ros:{a:['penguin','mouse','slime','frog'],f:['bee','ghost','bat'],t:['crab','snail']}},
+ {name:'ほしぞらの えき',theme:11,boss:'maou',path:[[1,-1],[1,6],[7,6],[7,12]],waves:12,mul:7.6,spd:1.2,coins:600,skip:5,cnt:1.5,ros:{a:['slime','mouse','frog','penguin'],f:['ghost','bee','bat'],t:['kslime','crab','snail','bug']}},
+ {name:'ねこの みやこ',theme:12,boss:'neko',secret:1,path:[[7,-1],[7,1],[1,1],[1,3],[7,3],[7,5],[1,5],[1,7],[7,7],[7,9],[1,9],[1,12]],waves:15,wsc:11/14,mul:11,spd:1.25,coins:650,skip:3,cnt:1.6,ros:{a:['penguin','frog','mouse','slime'],f:['ghost','bat','bee'],t:['kslime','snail','crab']}}
 ];
 const SROW=n=>{let s=n*7919+13;return()=>(s=s*16807%2147483647)/2147483647;};
 STAGES.forEach((st,si)=>{
@@ -2351,7 +2351,7 @@ let cards=[];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
 let curOv=null;function showOv(n){curOv=n;el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';}
-function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} ${TW[k].cost}コイン"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
+function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} ${TW[k].cost}キャッツ"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
  cards=[...sh.querySelectorAll('.card')];
  cards.forEach(b=>{const k=b.dataset.k;drawIcon(b.querySelector('canvas'),k);b.addEventListener('click',()=>pick(k));});}
 const HATS=[['none','なし'],['cap','キャップ'],['straw','むぎわら']];
@@ -2363,7 +2363,7 @@ function updSnd(){$('#sndUse').setAttribute('href',save.mute?'#i-mute':'#i-snd')
 function drawBig(cn,now,sad){bigHero(cn,now,sad);}
 const ONE={train:'しんかんせんは 1だい までだよ',master:'ねこますたーは ひとり だけだよ'};
 const trainMax=k=>!!ONE[k]&&G.towers.some(t=>t.k===k);
-function pick(k){if(G.demo||G.mode!=='play'||paused)return;if(trainMax(k)){toast(ONE[k]);place=null;lastUI='';return;}if(G.coins<TW[k].cost){toast('コインが たりないよ');return;}
+function pick(k){if(G.demo||G.mode!=='play'||paused)return;if(trainMax(k)){toast(ONE[k]);place=null;lastUI='';return;}if(G.coins<TW[k].cost){toast('キャッツが たりないよ');return;}
  place=place===k?null:k;sel=null;if(place)toast('おく ばしょを タップしてね');lastUI='';}
 function syncUI(){const st=STAGES[G.si],h=G.hero;el.skc.style.width=(h.sk/18*100)+'%';
  const key=[G.si,G.demo,G.mode,G.lives,G.coins,G.towers.length,G.wave,G.spawning.length>0,G.enemies.length>0,Math.ceil(h.sk),Math.ceil(G.auto||0),G.speed,place,sel?sel.t+sel.id:'',h.lv,Math.floor(h.xp),paused,save.name].join('|');
@@ -2397,7 +2397,7 @@ function endGame(win){G.mode=win?'win':'lose';sel=place=null;let stars=0;const s
  const ey=$('#endY');ey.hidden=!yen&&!gotM;ey.classList.toggle('gotm',gotM);ey.innerHTML=gotM?'<canvas width="160" height="160"></canvas><span>ひみつの ぶき<br>「ねこますたー」ゲット！</span>':`<svg aria-hidden="true"><use href="#i-yen"/></svg>+${yen.toLocaleString('ja-JP')}えん${win&&first?' <small>はじめての クリアで 2ばい！</small>':''}`;
  if(gotM){drawIcon(ey.querySelector('canvas'),'master');gFlash('fr');setTimeout(()=>S.fanfare(),700);}
  $('#bNext').hidden=!(win&&si<STAGES.length-1&&unlocked(si+1));endWin=win;showOv('end');lastUI='';}
-function upgrade(){const tw=selTw();if(!tw||tw.lv>=3)return;const c=upCost(tw.k,tw.lv);if(G.coins<c){toast('コインが たりないよ');return;}
+function upgrade(){const tw=selTw();if(!tw||tw.lv>=3)return;const c=upCost(tw.k,tw.lv);if(G.coins<c){toast('キャッツが たりないよ');return;}
  G.coins-=c;tw.spent+=c;tw.lv++;fx('lvup',tw.x,tw.y-10);if(ts(tw,'rng')<500)fx('rng',tw.x,tw.y,{r:ts(tw,'rng')});S.up();lastUI='';}
 function sell(){const tw=selTw();if(!tw)return;G.coins+=sellV(tw);G.towers=G.towers.filter(o=>o!==tw);fx('place',tw.x,tw.y);sel=null;S.pop();lastUI='';}
 
@@ -2406,7 +2406,7 @@ cv.addEventListener('pointerdown',ev=>{audioInit();if(G.demo||G.mode!=='play'||p
  const x=gp[0],y=gp[1],q=Math.floor(x/T),rw=Math.floor(y/T),h=G.hero,u=cw/(W+40);lastUI='';
  let hit=null,bd=1e9;for(const tw of G.towers){const p=scr(tw.x,tw.k==='papa'?22:14,tw.y+4),d=Math.hypot(cx-p[0],cy-p[1]);if(d<19*u&&d<bd){bd=d;hit=tw;}}
  const hp=top(h.x,h.y,28),onHero=Math.hypot(cx-hp[0],cy-hp[1])<26*u;
- if(place){if(trainMax(place)){toast(ONE[place]);place=null;return;}if(canBuild(q,rw)&&!hit){if(G.coins>=TW[place].cost){G.coins-=TW[place].cost;const tw=build(place,q,rw);fx('place',tw.x,tw.y);if(ts(tw,'rng')<500)fx('rng',tw.x,tw.y,{r:ts(tw,'rng')});S.place();place=null;}else{toast('コインが たりないよ');place=null;}}
+ if(place){if(trainMax(place)){toast(ONE[place]);place=null;return;}if(canBuild(q,rw)&&!hit){if(G.coins>=TW[place].cost){G.coins-=TW[place].cost;const tw=build(place,q,rw);fx('place',tw.x,tw.y);if(ts(tw,'rng')<500)fx('rng',tw.x,tw.y,{r:ts(tw,'rng')});S.place();place=null;}else{toast('キャッツが たりないよ');place=null;}}
   else{const tw=hit||towerAt(q,rw);if(tw){place=null;sel={t:'tw',id:tw.id};}else toast('そこには おけないよ');}return;}
  if(sel&&sel.t==='hero'){if(!onHero){h.tx=clamp(x,14,W-14);h.ty=clamp(y,24,H-8);fx('mark',h.tx,h.ty);S.pop();}sel=null;return;}
  if(onHero){sel={t:'hero'};return;}
@@ -2585,7 +2585,7 @@ function renderBag(){renderDeck($('#bDeck'),k=>{bagSel=k;S.ui();renderBag();});
  const dmg=t.dmg[0]*(1+.1*pl)*(t.n&&k!=='papa'?t.n[0]*.7:1),rng=t.rng[0];
  d.innerHTML=`<canvas width="192" height="192"></canvas><h3>${o?(t.long||t.name):'？？？'}<small style="color:${RAR[t.rar].c}">${t.rar}・${RAR[t.rar].full}${pl?'・+'+pl+'（こうげき +'+pl*10+'%）':''}</small></h3>
  <div class="st">こうげき${bar(Math.sqrt(dmg/170))}れんしゃ${bar(Math.log(6/t.rate[0])/Math.log(6/.18))}とどく${rng>500?(k==='master'?'<span>がめん ぜんぶ！</span>':'<span>せんろ ぜんぶ！</span>'):bar((rng-50)/140)}</div>
- <p>${o?t.info+'・おく コイン '+t.cost:'ガチャで でるかも…？'}</p>${o?`<button class="btn ${inD?'':'go'}" id="bDeckT">${inD?'へんせいから はずす':'つれていく'}</button>`:''}`;
+ <p>${o?t.info+'・おく キャッツ '+t.cost:'ガチャで でるかも…？'}</p>${o?`<button class="btn ${inD?'':'go'}" id="bDeckT">${inD?'へんせいから はずす':'つれていく'}</button>`:''}`;
  drawIcon(d.querySelector('canvas'),k,!o);
  const bt=$('#bDeckT');if(bt)bt.addEventListener('click',()=>{if(inD){if(save.deck.length<=1){toast('1つは つれていこう');return;}save.deck=save.deck.filter(x=>x!==k);}
   else{if(save.deck.length>=5){toast('いっぱい！ どれかを はずしてね');return;}save.deck.push(k);}S.ui();persist();buildShop();renderBag();});}
