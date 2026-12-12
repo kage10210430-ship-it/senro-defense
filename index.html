@@ -207,6 +207,9 @@ body{background-image:radial-gradient(circle at 18% 22%,var(--g2) 0 54px,transpa
 @keyframes lrt{to{background-position:200% 0}}
 .gres.ur::before{content:'★ ウルトラレア ゲット！ ★';color:#8a2ee8;text-shadow:0 0 10px #e3c6ff}
 .gstage{cursor:default}
+.story{display:block;margin:6px 0 4px;padding:7px 9px;border-radius:12px;background:#fff7e6;border:2px solid #f3dfb4;font-size:12.5px;line-height:1.55;text-align:left;color:#5a4630}
+.story b{display:block;font-size:13.5px;color:#b8324a;margin-bottom:2px}
+.story.sec{background:linear-gradient(135deg,#3a0a18,#7a1830);border-color:#2a0610;color:#ffe8ee}.story.sec b{color:#ffd23f}
 </style>
 </head>
 <body>
@@ -710,7 +713,10 @@ function buildTower(k,lv){const root=new TH.Group(),ped=pedestal(lv);root.add(pe
   const ring=mk(tor(6.2,.55,PI*2,28),new TH.MeshBasicMaterial({color:lv>2?'#ffe07a':'#7ef0e6'}));P(ring,0,1.2,0,PI/2);top.add(ring);
   P(top,0,12,0,0,0,0,sc);root.add(top);root.userData={top,sw,ring};}
  else if(k==='shotgun'||k==='magnum'){const tp=tripod();P(tp,0,4.4,0);root.add(tp);top=new TH.Group();P(top,0,19.2,0,0,0,0,sc*.95);const gun=k==='shotgun'?shotgunModel():magnumModel();P(gun,0,1,-6);top.add(gun);root.add(top);root.userData={top,gun};}
- else if(k==='papa'){top=buildPapa(lv);P(top,0,5,0,LEAN,0,0,.96);root.add(top);root.userData={top,papa:top};}
+ else if(k==='papa'){top=buildPapa(3);P(top,0,5,0,LEAN,0,0,.96);root.add(top);const au=new TH.Group();P(au,0,6.2,0);root.add(au);
+  for(let i=0;i<lv;i++){const r=mk(tor(12.6+i*2.2,.55,PI*2,40),new TH.MeshBasicMaterial({color:['#ffd23f','#fff2a8','#ffb0f0'][i]}));r.rotation.x=PI/2;r.position.y=i*.6;au.add(r);}
+  for(let i=0;i<6;i++){const a=i/6*PI*2,s=mk(ext('lpstar',starShape(1.6,.75),.5,.1),new TH.MeshBasicMaterial({color:'#ffe27a'}));P(s,Math.cos(a)*13,1.4,Math.sin(a)*13,-PI/2,0,0);au.add(s);}
+  const gl=glowS('#ffd86a',40);gl.material.opacity=.28;gl.position.set(0,16,-6);root.add(gl);root.userData={top,papa:top,aura:au,glow:gl};}
  else if(k==='butter'){top=butterModel();P(top,0,5,0,0,0,0,sc);root.add(top);root.userData=Object.assign({top},top.userData);}
  else buildTower2(k,lv,root);
  return root;}
@@ -1658,19 +1664,19 @@ const EN={slime:{nm:'スライム',hp:32,spd:38,gold:5,r:12,life:1,col:'#cdf2b4'
  crab:{nm:'カニ',hp:80,spd:26,gold:9,r:13,life:2,arm:3,guard:1,wt:1.35,col:'#ffb39a'},bee:{nm:'ハチ',hp:15,spd:76,gold:4,r:8,life:1,fly:1,wt:.7,col:'#ffe97a'},ghost:{nm:'おばけ',hp:46,spd:34,gold:8,r:11,life:1,fly:1,ghost:1,wt:1.5,col:'#f2f4ff'},
  snail:{nm:'カタツムリ',hp:120,spd:15,gold:12,r:13,life:2,arm:6,wt:1.7,col:'#ffe2a8'},kslime:{nm:'でかスライム',hp:150,spd:22,gold:8,r:17,life:3,split:3,wt:2.4,col:'#b8d8ff'},
 mama:{nm:'ママ',hp:520,spd:19,gold:50,r:18,life:5,boss:1,col:'#a9c8f0',h:22,top:54},sun:{nm:'サングラスママ',hp:600,spd:21,gold:70,r:18,life:5,boss:1,col:'#ffe27a',h:22,top:58},angry:{nm:'おこったママ',hp:1700,spd:16,gold:150,r:22,life:10,boss:1,col:'#f6a5a5',h:28,top:72},
-golem:{nm:'さくらゴーレム',hp:1900,spd:13,gold:150,r:24,life:10,boss:1,big:1,arm:12,col:'#d8c8b8',h:30,top:84,bye:'ゴゴ… ねむく なった'},
-hanao:{nm:'ハナオバケ',hp:1500,spd:16,gold:150,r:24,life:10,boss:1,big:1,sum:'bee',sumN:3,sumP:6,col:'#ff8fb1',h:30,top:86,bye:'しおしお〜'},
-troll:{nm:'もりの トロル',hp:1080,spd:14,gold:160,r:24,life:10,boss:1,big:1,dcd:6,dd:1.4,dm:2.8,col:'#8fcf7a',h:30,top:90,bye:'おなか すいた〜'},
-tako:{nm:'おおダコ',hp:1020,spd:15,gold:160,r:26,life:10,boss:1,big:1,frzP:8,frzR:95,frzD:2.4,frzC:'#3a3048',frzT:'スミ！',col:'#ff8a6a',h:26,top:80,bye:'うみに かえる〜'},
-pump:{nm:'カボチャおう',hp:1020,spd:15,gold:170,r:24,life:10,boss:1,big:1,sum:'ghost',sumN:2,sumP:7,col:'#ffa64a',h:30,top:90,bye:'ハロウィンは おわり…'},
-kappa:{nm:'カッパの おやぶん',hp:900,spd:15,gold:170,r:24,life:10,boss:1,big:1,heal:.03,healP:5,col:'#7fd08a',h:30,top:86,bye:'さらが かわいた〜'},
-mummy:{nm:'ミイラおう',hp:1500,spd:15,gold:180,r:24,life:10,boss:1,big:1,revive:1,arm:4,col:'#efe4c8',h:30,top:90,bye:'こんどこそ ねむる…'},
-yuki:{nm:'ゆきおんな',hp:1800,spd:16,gold:180,r:24,life:10,boss:1,big:1,frzP:8,frzR:110,frzD:2.6,frzC:'#bfeeff',frzT:'ふぶき！',col:'#e6f4ff',h:32,top:92,bye:'とけちゃう…'},
-vamp:{nm:'きゅうけつきの じょおう',hp:1900,spd:17,gold:190,r:24,life:10,boss:1,big:1,hidP:6,hidD:1.5,sum:'bat',sumN:3,sumP:8,col:'#c8a0ff',h:34,top:94,bye:'あさひが まぶしい…'},
-oni:{nm:'あかおに',hp:1430,spd:15,gold:200,r:26,life:10,boss:1,big:1,grdP:5,grdD:1.6,dcd:7,dd:1.2,dm:2.4,col:'#ff7a6a',h:34,top:100,bye:'まめは いたい〜'},
-dragon:{nm:'ドラゴン',hp:2000,spd:17,gold:210,r:26,life:10,boss:1,big:1,fly:1,frzP:9,frzR:90,frzD:2,frzC:'#ff9a5a',frzT:'ほのお！',col:'#ff9a5a',h:44,top:100,bye:'すに かえる…'},
-maou:{nm:'まおう',hp:1920,spd:14,gold:240,r:26,life:10,boss:1,big:1,sum:'mix',sumN:3,sumP:8,grdP:6,grdD:1.6,heal:.03,healP:6,col:'#b48cff',h:36,top:104,bye:'おぼえて おれ〜'},
-neko:{nm:'ねこますたー',hp:2700,spd:16,gold:500,r:26,life:20,boss:1,big:1,sum:'neko2',sumN:2,sumP:9,frzP:10,frzR:130,frzD:2.2,frzC:'#ffd0e0',frzT:'ねこだまし！',hidP:7,hidD:1.4,tele:60,teleP:8,heal:.02,healP:4,col:'#ffd0e0',h:36,top:104,bye:'にゃ… まいった。'},
+golem:{nm:'さくらゴーレム',hp:1710,spd:13,gold:150,r:24,life:10,boss:1,big:1,arm:12,col:'#d8c8b8',h:30,top:84,bye:'ゴゴ… ねむく なった'},
+hanao:{nm:'ハナオバケ',hp:1350,spd:16,gold:150,r:24,life:10,boss:1,big:1,sum:'bee',sumN:3,sumP:6,col:'#ff8fb1',h:30,top:86,bye:'しおしお〜'},
+troll:{nm:'もりの トロル',hp:972,spd:14,gold:160,r:24,life:10,boss:1,big:1,dcd:6,dd:1.4,dm:2.8,col:'#8fcf7a',h:30,top:90,bye:'おなか すいた〜'},
+tako:{nm:'おおダコ',hp:918,spd:15,gold:160,r:26,life:10,boss:1,big:1,frzP:8,frzR:95,frzD:2.4,frzC:'#3a3048',frzT:'スミ！',col:'#ff8a6a',h:26,top:80,bye:'うみに かえる〜'},
+pump:{nm:'カボチャおう',hp:918,spd:15,gold:170,r:24,life:10,boss:1,big:1,sum:'ghost',sumN:2,sumP:7,col:'#ffa64a',h:30,top:90,bye:'ハロウィンは おわり…'},
+kappa:{nm:'カッパの おやぶん',hp:810,spd:15,gold:170,r:24,life:10,boss:1,big:1,heal:.03,healP:5,col:'#7fd08a',h:30,top:86,bye:'さらが かわいた〜'},
+mummy:{nm:'ミイラおう',hp:1350,spd:15,gold:180,r:24,life:10,boss:1,big:1,revive:1,arm:4,col:'#efe4c8',h:30,top:90,bye:'こんどこそ ねむる…'},
+yuki:{nm:'ゆきおんな',hp:1620,spd:16,gold:180,r:24,life:10,boss:1,big:1,frzP:8,frzR:110,frzD:2.6,frzC:'#bfeeff',frzT:'ふぶき！',col:'#e6f4ff',h:32,top:92,bye:'とけちゃう…'},
+vamp:{nm:'きゅうけつきの じょおう',hp:1710,spd:17,gold:190,r:24,life:10,boss:1,big:1,hidP:6,hidD:1.5,sum:'bat',sumN:3,sumP:8,col:'#c8a0ff',h:34,top:94,bye:'あさひが まぶしい…'},
+oni:{nm:'あかおに',hp:1287,spd:15,gold:200,r:26,life:10,boss:1,big:1,grdP:5,grdD:1.6,dcd:7,dd:1.2,dm:2.4,col:'#ff7a6a',h:34,top:100,bye:'まめは いたい〜'},
+dragon:{nm:'ドラゴン',hp:1800,spd:17,gold:210,r:26,life:10,boss:1,big:1,fly:1,frzP:9,frzR:90,frzD:2,frzC:'#ff9a5a',frzT:'ほのお！',col:'#ff9a5a',h:44,top:100,bye:'すに かえる…'},
+maou:{nm:'まおう',hp:1728,spd:14,gold:240,r:26,life:10,boss:1,big:1,sum:'mix',sumN:3,sumP:8,grdP:6,grdD:1.6,heal:.03,healP:6,col:'#b48cff',h:36,top:104,bye:'おぼえて おれ〜'},
+neko:{nm:'ねこますたー',hp:3000,spd:16,gold:500,r:26,life:20,boss:1,big:1,sum:'neko2',sumN:2,sumP:9,frzP:10,frzR:130,frzD:2.2,frzC:'#ffd0e0',frzT:'ねこだまし！',hidP:7,hidD:1.4,tele:60,teleP:8,heal:.02,healP:4,col:'#ffd0e0',h:36,top:104,bye:'にゃ… まいった。'},
 neko2:{nm:'ねこぶんしん',hp:160,spd:34,gold:2,r:14,life:2,col:'#ffe0ea',h:18}};
 const THEMES=[
  {name:'はる',bg:'#8fd26c',grass:'#a8de7c',grass2:'rgba(255,255,220,.11)',tuft:'rgba(80,150,50,.45)',fl:['#ffffff','#ffc8d8','#fff07a'],fn:60,tree:['#ffb3cc','#ffc6d8','#ff9cbc'],sky:[2.05,2.7,'#fff3df'],hg:'#7da35c',slab:'#b98257',hill:'#78c35a',deco:['sakura','bush','sakura','tree'],wx:'petal',pat:'petal',pg:['#2c7440','#3a8a4c','#4a9a5a']},
@@ -1731,7 +1737,6 @@ const TW={
  sword:{name:'けん',rar:'R',cost:50,rng:[92,102,114],rate:[.7,.6,.5],dmg:[10,17,28],info:'はやい！ 1ぴきを ねらう'},
  shotgun:{name:'ショットガン',rar:'R',cost:75,rng:[88,96,106],rate:[1.1,1,.9],dmg:[7,10,14],n:[3,4,5],aim:1,info:'すいつく だんを まとめて うつ'},
  magnum:{name:'マグナム',rar:'R',cost:110,rng:[130,145,160],rate:[1.5,1.35,1.2],dmg:[40,65,100],aim:1,info:'とおくまで とどく つよい 1ぱつ'},
- papa:{name:'パパ',rar:'R',cost:160,rng:[82,90,98],rate:[2.4,2.2,2],dmg:[35,55,85],gnd:1,info:'ジャンプで じめんを ドーン！'},
  butter:{name:'バター',long:'バタースクイズ',rar:'R',cost:70,rng:[62,70,80],rate:[1.3,1.2,1.1],dmg:[3,5,8],slow:[.45,.55,.62],info:'むにゅっと つぶして まわりを ゆっくりに'},
  water:{name:'みずでっぽう',rar:'R',cost:60,rng:[96,106,116],rate:[.75,.65,.55],dmg:[8,13,20],slow:[.25,.3,.35],aim:1,info:'みずを かけて すこし ゆっくりに'},
  boom:{name:'ブーメラン',rar:'R',cost:85,rng:[92,102,112],rate:[1.5,1.35,1.2],dmg:[14,22,34],info:'いって もどって とちゅうの てきに あたる'},
@@ -1744,19 +1749,21 @@ const TW={
  zap:{name:'でんち',long:'ビリビリでんち',rar:'SR',cost:160,rng:[100,110,120],rate:[1.15,1.05,.95],dmg:[28,45,70],n:[4,5,6],info:'ビリビリが つぎつぎ とびうつる'},
  ice:{name:'アイス',long:'アイスキャンディー',rar:'SR',cost:140,rng:[72,80,88],rate:[3,2.7,2.4],dmg:[14,24,38],stun:[1.1,1.4,1.7],info:'まわりを カチコチに こおらせる'},
  robot:{name:'ロボット',rar:'SR',cost:150,rng:[115,125,135],rate:[.25,.22,.19],dmg:[14,23,36],aim:1,info:'レーザーを れんしゃ！'},
+ papa:{name:'でんせつのパパ',rar:'UR',cost:250,rng:[100,112,124],rate:[2,1.8,1.6],dmg:[100,165,260],slow:[.4,.5,.6],info:'ジャンプで ドーン！ ボスも そらの てきも、まわりの てきを ぜんぶ ゆっくりに する'},
  dino:{name:'ティラノ',rar:'UR',cost:260,rng:[112,124,136],rate:[1,.9,.8],dmg:[130,215,330],aim:1,info:'ほのおで まえの てきを まとめて やく'},
  train:{name:'しんかんせん',long:'ほくりくしんかんせん',rar:'LR',cost:360,rng:[999,999,999],rate:[4.6,4,3.4],dmg:[850,1400,2200],info:'したの せんろから うえまで はしって、ばんめんの てきを ぜんぶ ひく！'},
  wand:{name:'ステッキ',long:'ほしのステッキ',rar:'UR',cost:240,rng:[125,138,150],rate:[1,.9,.8],dmg:[45,74,115],n:[4,5,6],info:'ほしが いっぱい とんで いく'},
  rainbow:{name:'にじのつるぎ',rar:'UR',cost:320,rng:[150,165,180],rate:[.8,.7,.6],dmg:[90,150,240],aim:1,info:'にじの やいばが ぜんぶ つらぬく'}
 };
-const ALLK=Object.keys(TW),STARTER=['sword','shotgun','magnum','papa','butter'];
+const ALLK=Object.keys(TW),STARTER=['sword','shotgun','magnum','hammer','butter'];
 let ORDER=STARTER.slice();
 const ts=(tw,p)=>TW[tw.k][p][tw.lv-1];
 const dmgOf=tw=>ts(tw,'dmg')*(1+.1*(tw.pl||0));
 const upCost=(k,lv)=>Math.round(TW[k].cost*(lv===1?.75:1.25)/5)*5;
 const sellV=tw=>Math.floor(tw.spent*.7);
 const heroName=()=>(save.name||'').trim()||'ゆうしゃ';
-const stageReward=(si,stars,first)=>Math.round((200+100*si)*(1+.25*(stars-1))*(first?2:1)/10)*10;
+const rewMul=si=>si===10||si===11?4:2;
+const stageReward=(si,stars,first)=>Math.round((200+100*si)*rewMul(si)*(1+.25*(stars-1))*(first?2:1)/10)*10;
 
 /* ---------- sound ---------- */
 let AC=null;const lastS={};
@@ -1893,9 +1900,10 @@ function summon(e){const d=EN[e.k],st=STAGES[G.si];for(let i=0;i<d.sumN;i++){con
 function freezeT(e){const d=EN[e.k];let n=0;for(const tw of G.towers){if(Math.hypot(tw.x-e.x,tw.y-e.y)<=d.frzR){tw.frz=Math.max(tw.frz||0,d.frzD);tw.frzC=d.frzC;n++;}}
  fx('frz',e.x,e.y,{r:d.frzR,c:d.frzC});addText(clamp(e.x,70,W-70),Math.max(e.y-d.top,30),d.frzT,d.frzC==='#3a3048'?'#c9b3ff':d.frzC,15,1.3);if(!G.demo)S.ice();}
 function stun(e,s,bs){e.stunT=Math.max(e.stunT,EN[e.k].boss?(bs||0):s);}
-function slam(tw){const rng=ts(tw,'rng'),dmg=dmgOf(tw),st=STAGES[G.si],pp=tw.k==='papa';tw.land=.2;
- for(const e of G.enemies){if(e.dead||EN[e.k].fly||e.air||Math.hypot(e.x-tw.x,e.y-tw.y)>rng)continue;const b=EN[e.k].boss;hurt(e,dmg);if(e.dead)continue;
-  if(pp){if(G.hero.block!==e.id&&e.k!=='angry'&&!EN[e.k].big){e.d=Math.max(0,e.d-(b?4:16));const p=pathPos(st,e.d);e.x=p[0];e.y=p[1];}stun(e,.45,.2);}else stun(e,ts(tw,'stun'),.1);}
+function slam(tw){const rng=ts(tw,'rng'),dmg=dmgOf(tw),st=STAGES[G.si],pp=tw.k==='papa',sl=pp?ts(tw,'slow'):0;tw.land=.2;
+ for(const e of G.enemies){const fl=EN[e.k].fly||e.air;if(e.dead||(!pp&&fl)||Math.hypot(e.x-tw.x,e.y-tw.y)>rng)continue;const b=EN[e.k].boss;hurt(e,dmg);if(e.dead)continue;
+  if(pp){const was=e.slowT>0&&e.slowF>=sl;e.slowF=Math.max(e.slowT>0?e.slowF:0,sl);e.slowT=Math.max(e.slowT,2.6);if(EN[e.k].big&&!was&&!G.demo)addText(clamp(e.x,50,W-50),Math.max(e.y-EN[e.k].top*.8,30),'ゆっくり〜','#ffe27a',13,1);
+   if(!fl){if(G.hero.block!==e.id&&e.k!=='angry'&&!EN[e.k].big){e.d=Math.max(0,e.d-(b?4:16));const p=pathPos(st,e.d);e.x=p[0];e.y=p[1];}stun(e,.45,.2);}}else stun(e,ts(tw,'stun'),.1);}
  if(pp){fx('quake',tw.x,tw.y+8,{r:rng});G.shake=Math.max(G.shake,.12);S.boom();}else{fx('bonk',tw.x,tw.y+8,{r:rng});S.hit();}}
 function boom(x,y,r,dmg){for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-x,e.y-y)<=r)hurt(e,dmg);fx('boom',x,y-8,{r});G.shake=Math.max(G.shake,.08);S.boom();}
 function gainXP(n){const h=G.hero;if(h.lv>=10)return;h.xp+=n;const need=30*h.lv;if(h.xp>=need){h.xp-=need;h.lv++;fx('lvup',h.x,h.y-20);if(!G.demo){addText(h.x,h.y-72,'レベルアップ！','#7ef0e6',14);S.up();}}}
@@ -2120,7 +2128,7 @@ function poseTower(tw,v,t,dt){const u=v.o.userData,f=tw.fire/.3;
  else if(tw.k==='shotgun'||tw.k==='magnum'){v.yaw=lerpAng(v.yaw,Math.atan2(Math.cos(tw.ang),Math.sin(tw.ang)),dt*14);u.top.rotation.y=v.yaw;u.gun.position.z=-6-f*2.6;u.gun.rotation.x=-f*.22;
   if(tw.k==='shotgun')u.gun.userData.pump.position.z=12.5-f*3.4;else{u.gun.userData.drum.rotation.z=v.dr;}
   if(tw.fire>v.lf+.05){if(tw.k==='magnum')v.dr+=PI/4;const a=v.yaw,L=tw.k==='shotgun'?26:24,p=v.o.position;flash(p.x+Math.sin(a)*L,20.5,p.z+Math.cos(a)*L,tw.k==='shotgun'?'#ffd27a':'#fff1b0');}}
- else if(tw.k==='papa'){const pa=u.papa,pu=pa.userData;let y=5;
+ else if(tw.k==='papa'){const pa=u.papa,pu=pa.userData;let y=5;if(u.aura){u.aura.rotation.y=t*.8+tw.id;const k=1+Math.sin(t*3+tw.id)*.04;u.aura.scale.set(k,1,k);u.glow.material.opacity=.26+Math.sin(t*2.4+tw.id)*.08;}
   if(tw.jt>0){const p=1-tw.jt/.42;y=5+Math.sin(p*PI)*24;pu.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.5*Math.sin(Math.min(1,p*1.6)*PI*.5));pu.legs.forEach(l=>l.rotation.x=-.5*Math.sin(p*PI));setEx(pu.head,'open');}
   else{pu.arms.forEach(a=>a.rotation.z*=.85);pu.legs.forEach(l=>l.rotation.x*=.8);setEx(pu.head,(t+tw.id*.7)%4.1<.13?'blink':'idle');}
   const sq=tw.land>0?tw.land/.2:0,ps=.96;pa.position.y=y;pa.scale.set(ps*(1+sq*.14),ps*(1-sq*.2),ps*(1+sq*.14));pa.rotation.x=LEAN;v.yaw=lerpAng(v.yaw,tw.face*.5,dt*6);pa.rotation.y=v.yaw;}
@@ -2323,7 +2331,7 @@ function resumeG(){paused=false;showOv(null);lastUI='';}
 function endGame(win){G.mode=win?'win':'lose';sel=place=null;let stars=0;const si=G.si,st=STAGES[si],first=!(save.stars[si]>0);let yen=0;
  const wasAll=allClear();let opened=false;
  if(win){stars=G.lives>=18?3:G.lives>=10?2:1;yen=stageReward(si,stars,first);save.stars[si]=Math.max(save.stars[si]||0,stars);opened=!wasAll&&allClear()&&STAGES.some(q=>q.secret);if(opened)selStage=STAGES.findIndex(q=>q.secret);else if(si+1<STAGES.length&&first&&unlocked(si+1))selStage=si+1;S.win();}
- else{yen=Math.round((200+100*si)*.2*G.clr/st.waves/10)*10;S.lose();}
+ else{yen=Math.round((200+100*si)*rewMul(si)*.2*G.clr/st.waves/10)*10;S.lose();}
  save.yen+=yen;persist();
  $('#endT').textContent=win?'やったね！':'ざんねん…';
  $('#endM').textContent=win?(st.secret?'ねこますたーを たおした！ '+heroName()+'は せかいいち つよい！':opened?'うらステージが ひらいた！ さいきょうの「ねこますたー」が まっているぞ…':heroName()+'が ジュースを まもりきった！ ママも にっこり。'):G.bossIn?EN[G.bossIn].nm+'に ジュースを のまれちゃった！ ボスは ゴールに いかせちゃ だめ。ぶきを つよくして、もういちど やってみよう！':'ジュースを のまれちゃった。ガチャで ぶきを つよくして、もういちど やってみよう！';
@@ -2389,10 +2397,24 @@ const REFUND={R:30,SR:100,UR:300,LR:1000},PITY=50,G1=300,G10=3000;
 const yenS=n=>n.toLocaleString('ja-JP');
 const allClear=()=>STAGES.every((st,j)=>st.secret||save.stars[j]>0);
 const unlocked=i=>i===0||(STAGES[i]&&STAGES[i].secret?allClear():save.stars[i-1]>0);
-const recOf=i=>i>=11?'LR':i>=6?'UR':i>=3?'SR':'';
+const STORY=[
+ 'えきまえの さくらなみきで 100ねんも ねむっていた いしの きょじん。はるの ぽかぽかで めを さまし、ジュースの あまい においに つられて うごきだした！',
+ 'はなばたけで いちばん おおきく そだった おはなの おばけ。なかよしの ハチたちを よびよせて、ジュースを はなの みつの かわりに しようと たくらんでいる。',
+ 'もりの おくに すむ ちからもちの トロル。じまんの こんぼうを ぶんぶん ふりまわし、「ジュース のみたい！」と さけびながら せんろを ドスドス あるいてくる。',
+ 'うみの そこから あがってきた、せんちょうの ぼうしが おきにいりの おおダコ。8ほんの あしで スミを はきかけ、タワーを まっくろに して とめてしまう。',
+ 'あきの やまで ひらかれる おばけパーティーの おうさま。おばけたちを よびだしては、ジュースを パーティーの のみものに しようと している。',
+ 'あめの ひだけ えきに あらわれる カッパの おやぶん。あたまの おさらが ぬれていると、けがが どんどん なおって しまう。きゅうりも だいすき。',
+ '3000ねんまえに さばくを おさめていた おうさま。ほうたいを ぐるぐる まいていて、いちど たおしても なんと ふっかつする！ のどが からからで ジュースを ねらっている。',
+ 'ゆきやまの おくに すむ しずかな ゆきおんな。つめたい ふぶきで タワーを こおらせて とめてしまう。じつは つめたい ジュースが だいこうぶつ。',
+ 'よるの まちに すむ きゅうけつきの じょおう。きりに なって すがたを けしたり、コウモリたちを よびだしたり。ちの かわりに ジュースが すきらしい。',
+ 'なつまつりの たいこの おとで めを さました あかおに。とげとげの かなぼうを ふりまわし、かたい まもりで こうげきを はねかえす。わたあめも ねらっている。',
+ 'ゆうやけぞらを とびまわる ドラゴン。そらの うえから ほのおを はいて、タワーを あつあつに して とめてしまう。ゆうやけを ながめながら ジュースを のむのが ゆめ。',
+ 'ほしぞらの えきで まちかまえる まおう。てきを つぎつぎ よびだし、バリアで みを まもり、けがまで なおしてしまう。そのまえに おこったママも やってくる！',
+ 'あかい とりいの むこう、ねこの みやこを おさめる なぞの おとこ。きつねに みえるけど じつは ねこ。ぶんしんの じゅつ、ねこだまし、しゅんかんいどう… すべての わざを つかいこなす。'];
 function migrate(){
  if(typeof save.yen!=='number'||!(save.yen>=0))save.yen=1000;save.yen=Math.floor(save.yen);
  if(!save.own||typeof save.own!=='object'||Array.isArray(save.own))save.own={};for(const k in save.own)if(!TW[k]||!(save.own[k]>=0))delete save.own[k];else save.own[k]=clamp(save.own[k]|0,0,5);
+ if(!save.lp){if(save.own.papa>=0){delete save.own.papa;if(Array.isArray(save.deck)){save.deck=save.deck.filter(k=>k!=='papa');if(!save.deck.includes('hammer')&&save.deck.length<5)save.deck.push('hammer');}}save.lp=1;}
  STARTER.forEach(k=>{if(!(save.own[k]>=0))save.own[k]=0;});
  if(!Array.isArray(save.deck))save.deck=STARTER.slice();save.deck=save.deck.filter((k,i,a)=>TW[k]&&save.own[k]>=0&&a.indexOf(k)===i).slice(0,5);if(!save.deck.length)save.deck=STARTER.slice();
  const st=Array.isArray(save.stars)?save.stars:[];save.stars=STAGES.map((_,i)=>clamp(+st[i]||0,0,3));
@@ -2407,10 +2429,10 @@ function renderDeck(box,onPick){let h='';for(let i=0;i<5;i++){const k=save.deck[
 /* stages */
 function openStage(){S.ui();if(!unlocked(selStage))selStage=0;renderStages();renderDeck($('#sDeck'),k=>openBag(k,'stage'));if(!G.demo||G.si!==selStage){G=newGame(selStage,true);setupDemo();}showOv('stage');}
 function renderStages(){const w=$('#stages');
- w.innerHTML=STAGES.map((s,i)=>{const lk=!unlocked(i),rec=recOf(i),sc=s.secret;return `<button class="stg${i===selStage?' on':''}${lk?' lock':''}${sc?' secret':''}" data-i="${i}" aria-label="${sc?'うらステージ':'ステージ'+(i+1)} ${sc&&lk?'？？？':s.name}${lk?' まだ あそべない':''}">${rec&&!sc?`<i class="rec" style="background:${RAR[rec].c}">${rec}</i>`:''}<span class="no">${sc?'うら':i+1}</span><b>${sc&&lk?'？？？':s.name}</b>${lk?'<svg class="lk" aria-hidden="true"><use href="#i-lock"/></svg>':`<span class="stars">${[0,1,2].map(j=>`<svg class="${j<(save.stars[i]||0)?'f':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('')}</span>`}</button>`;}).join('');
+ w.innerHTML=STAGES.map((s,i)=>{const lk=!unlocked(i),sc=s.secret;return `<button class="stg${i===selStage?' on':''}${lk?' lock':''}${sc?' secret':''}" data-i="${i}" aria-label="${sc?'うらステージ':'ステージ'+(i+1)} ${sc&&lk?'？？？':s.name}${lk?' まだ あそべない':''}"><span class="no">${sc?'うら':i+1}</span><b>${sc&&lk?'？？？':s.name}</b>${lk?'<svg class="lk" aria-hidden="true"><use href="#i-lock"/></svg>':`<span class="stars">${[0,1,2].map(j=>`<svg class="${j<(save.stars[i]||0)?'f':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('')}</span>`}</button>`;}).join('');
  w.querySelectorAll('.stg').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(!unlocked(i)){toast(STAGES[i].secret?'ぜんぶの ステージを クリアすると ひらくよ':'まえの ステージを クリアしてね');return;}S.ui();selStage=i;renderStages();G=newGame(selStage,true);setupDemo();}));
- const s=STAGES[selStage],first=!(save.stars[selStage]>0),rec=recOf(selStage);
- $('#sInfo').innerHTML=`<b>${s.secret?'うら':selStage+1}. ${s.name}</b>・${s.waves}ウェーブ<br><span class="rw">クリアで ${yenS(stageReward(selStage,1,first))}〜${yenS(stageReward(selStage,3,first))}えん${first?'（はじめては 2ばい！）':''}</span>${s.secret?`<br><span class="warn">うらボス「ねこますたー」が まっている…！ LR や UR を いっぱい もっていても とっても とっても むずかしい！</span>`:rec?`<br><span class="warn">${rec==='LR'?'さいこうに むずかしい！ LR か、つよくした UR が ほしい':rec==='UR'?'とっても むずかしい！ UR いじょうの ぶきが ほしい':'むずかしい！ SR いじょうの ぶきが あると あんしん'}</span>`:''}<br><span class="enl">でる てき：${s.kinds.map(k=>EN[k].nm).join('・')}</span><br><span class="enl">ボス：<b>${EN[s.boss].nm}</b>${selStage===11?'・おこったママ':''}</span>${selStage>=6?'<br>サングラスママも でるぞ！':''}`;
+ const s=STAGES[selStage],first=!(save.stars[selStage]>0);
+ $('#sInfo').innerHTML=`<b>${s.secret?'うら':selStage+1}. ${s.name}</b>・${s.waves}ウェーブ<br><span class="rw">クリアで ${yenS(stageReward(selStage,1,first))}〜${yenS(stageReward(selStage,3,first))}えん${first?'（はじめては 2ばい！）':''}</span><span class="story${s.secret?' sec':''}"><b>ボス「${EN[s.boss].nm}」</b>${STORY[selStage]||''}</span><span class="enl">でる てき：${s.kinds.map(k=>EN[k].nm).join('・')}${selStage>=6?'・サングラスママ':''}</span>`;
  $('#bPlay').disabled=!unlocked(selStage);}
 /* gacha */
 const GA={on:false,t0:0,res:null,best:'R',mach:null,snd:0};
