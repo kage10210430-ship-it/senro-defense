@@ -259,7 +259,7 @@ body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body
 <div class="app">
 <header class="hud">
 <div class="pill" aria-label="のこりの ジュース"><svg aria-hidden="true"><use href="#i-juice"/></svg><span id="uLives">20</span></div>
-<div class="pill" aria-label="キャッツ"><svg aria-hidden="true"><use href="#i-coin"/></svg><span id="uCoins">0</span></div>
+<div class="pill" aria-label="コスト"><svg aria-hidden="true"><use href="#i-coin"/></svg><span id="uCoins">0</span></div>
 <div class="pill" aria-label="ウェーブ"><svg aria-hidden="true"><use href="#i-flag"/></svg><span id="uWave">0/12</span></div>
 <span class="sp"></span>
 <button class="ib" id="bSnd" aria-label="おと"><svg aria-hidden="true"><use id="sndUse" href="#i-snd"/></svg></button>
@@ -2368,7 +2368,7 @@ let cards=[];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
 let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';}
-function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} ${TW[k].cost}キャッツ"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
+function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} コスト${TW[k].cost}"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
  cards=[...sh.querySelectorAll('.card')];
  cards.forEach(b=>{const k=b.dataset.k;drawIcon(b.querySelector('canvas'),k);b.addEventListener('click',()=>pick(k));});}
 const HATS=[['none','なし'],['cap','キャップ'],['straw','むぎわら']];
@@ -2380,7 +2380,7 @@ function updSnd(){$('#sndUse').setAttribute('href',save.mute?'#i-mute':'#i-snd')
 function drawBig(cn,now,sad){bigHero(cn,now,sad);}
 const ONE={train:'しんかんせんは 1だい までだよ',master:'ねこますたーは ひとり だけだよ'};
 const trainMax=k=>!!ONE[k]&&G.towers.some(t=>t.k===k);
-function pick(k){if(G.demo||G.mode!=='play'||paused)return;if(trainMax(k)){toast(ONE[k]);place=null;lastUI='';return;}if(G.coins<TW[k].cost){toast('キャッツが たりないよ');return;}
+function pick(k){if(G.demo||G.mode!=='play'||paused)return;if(trainMax(k)){toast(ONE[k]);place=null;lastUI='';return;}if(G.coins<TW[k].cost){toast('コストが たりないよ');return;}
  place=place===k?null:k;sel=null;if(place)toast('おく ばしょを タップしてね');lastUI='';}
 function syncUI(){const st=STAGES[G.si],h=G.hero;el.skc.style.width=(h.sk/18*100)+'%';
  const key=[G.si,G.demo,G.mode,G.lives,G.coins,G.towers.length,G.wave,G.spawning.length>0,G.enemies.length>0,Math.ceil(h.sk),Math.ceil(G.auto||0),G.speed,place,sel?sel.t+sel.id:'',h.lv,Math.floor(h.xp),paused,save.name].join('|');
@@ -2414,7 +2414,7 @@ function endGame(win){G.mode=win?'win':'lose';sel=place=null;let stars=0;const s
  const ey=$('#endY');ey.hidden=!yen&&!gotM;ey.classList.toggle('gotm',gotM);ey.innerHTML=gotM?'<canvas width="160" height="160"></canvas><span>ひみつの ぶき<br>「ねこますたー」ゲット！</span>':`<svg aria-hidden="true"><use href="#i-yen"/></svg>+${yen.toLocaleString('ja-JP')}えん${win&&first?' <small>はじめての クリアで 2ばい！</small>':''}`;
  if(gotM){drawIcon(ey.querySelector('canvas'),'master');gFlash('fr');setTimeout(()=>S.fanfare(),700);}
  $('#bNext').hidden=!(win&&si<STAGES.length-1&&unlocked(si+1));endWin=win;showOv('end');lastUI='';}
-function upgrade(){const tw=selTw();if(!tw||tw.lv>=3)return;const c=upCost(tw.k,tw.lv);if(G.coins<c){toast('キャッツが たりないよ');return;}
+function upgrade(){const tw=selTw();if(!tw||tw.lv>=3)return;const c=upCost(tw.k,tw.lv);if(G.coins<c){toast('コストが たりないよ');return;}
  G.coins-=c;tw.spent+=c;tw.lv++;fx('lvup',tw.x,tw.y-10);if(ts(tw,'rng')<500)fx('rng',tw.x,tw.y,{r:ts(tw,'rng')});S.up();lastUI='';}
 function sell(){const tw=selTw();if(!tw)return;G.coins+=sellV(tw);G.towers=G.towers.filter(o=>o!==tw);fx('place',tw.x,tw.y);sel=null;S.pop();lastUI='';}
 
@@ -2423,7 +2423,7 @@ cv.addEventListener('pointerdown',ev=>{audioInit();if(G.demo||G.mode!=='play'||p
  const x=gp[0],y=gp[1],q=Math.floor(x/T),rw=Math.floor(y/T),h=G.hero,u=cw/(W+40);lastUI='';
  let hit=null,bd=1e9;for(const tw of G.towers){const p=scr(tw.x,tw.k==='papa'?22:14,tw.y+4),d=Math.hypot(cx-p[0],cy-p[1]);if(d<19*u&&d<bd){bd=d;hit=tw;}}
  const hp=top(h.x,h.y,28),onHero=Math.hypot(cx-hp[0],cy-hp[1])<26*u;
- if(place){if(trainMax(place)){toast(ONE[place]);place=null;return;}if(canBuild(q,rw)&&!hit){if(G.coins>=TW[place].cost){G.coins-=TW[place].cost;const tw=build(place,q,rw);fx('place',tw.x,tw.y);if(ts(tw,'rng')<500)fx('rng',tw.x,tw.y,{r:ts(tw,'rng')});S.place();place=null;}else{toast('キャッツが たりないよ');place=null;}}
+ if(place){if(trainMax(place)){toast(ONE[place]);place=null;return;}if(canBuild(q,rw)&&!hit){if(G.coins>=TW[place].cost){G.coins-=TW[place].cost;const tw=build(place,q,rw);fx('place',tw.x,tw.y);if(ts(tw,'rng')<500)fx('rng',tw.x,tw.y,{r:ts(tw,'rng')});S.place();place=null;}else{toast('コストが たりないよ');place=null;}}
   else{const tw=hit||towerAt(q,rw);if(tw){place=null;sel={t:'tw',id:tw.id};}else toast('そこには おけないよ');}return;}
  if(sel&&sel.t==='hero'){if(!onHero){h.tx=clamp(x,14,W-14);h.ty=clamp(y,24,H-8);fx('mark',h.tx,h.ty);S.pop();}sel=null;return;}
  if(onHero){sel={t:'hero'};return;}
@@ -2602,7 +2602,7 @@ function renderBag(){renderDeck($('#bDeck'),k=>{bagSel=k;S.ui();renderBag();});
  const dmg=t.dmg[0]*(1+.1*pl)*(t.n&&k!=='papa'?t.n[0]*.7:1),rng=t.rng[0];
  d.innerHTML=`<canvas width="192" height="192"></canvas><h3>${o?(t.long||t.name):'？？？'}<small style="color:${RAR[t.rar].c}">${t.rar}・${RAR[t.rar].full}${pl?'・+'+pl+'（こうげき +'+pl*10+'%）':''}</small></h3>
  <div class="st">こうげき${bar(Math.sqrt(dmg/170))}れんしゃ${bar(Math.log(6/t.rate[0])/Math.log(6/.18))}とどく${rng>500?(k==='master'?'<span>がめん ぜんぶ！</span>':'<span>せんろ ぜんぶ！</span>'):bar((rng-50)/140)}</div>
- <p>${o?t.info+'・おく キャッツ '+t.cost:'ガチャで でるかも…？'}</p>${o?`<button class="btn ${inD?'':'go'}" id="bDeckT">${inD?'へんせいから はずす':'つれていく'}</button>`:''}`;
+ <p>${o?t.info+'・おく コスト '+t.cost:'ガチャで でるかも…？'}</p>${o?`<button class="btn ${inD?'':'go'}" id="bDeckT">${inD?'へんせいから はずす':'つれていく'}</button>`:''}`;
  drawIcon(d.querySelector('canvas'),k,!o);
  const bt=$('#bDeckT');if(bt)bt.addEventListener('click',()=>{if(inD){if(save.deck.length<=1){toast('1つは つれていこう');return;}save.deck=save.deck.filter(x=>x!==k);}
   else{if(save.deck.length>=5){toast('いっぱい！ どれかを はずしてね');return;}save.deck.push(k);}S.ui();persist();buildShop();renderBag();});}
