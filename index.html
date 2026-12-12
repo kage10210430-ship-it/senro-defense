@@ -2378,7 +2378,7 @@ const ro=new ResizeObserver(fit);ro.observe($('#board'));
 function loop(ms){const now=ms/1000,dt=Math.min(.05,now-(last||now));last=now;
  const nst=G.demo?1:G.speed*BASE_SPD;TSC=nst;if(G.mode==='play'&&!paused)for(let i=0;i<nst;i++){update(dt);if(G.mode!=='play')break;}
  render(G.mode==='play'&&!paused?dt*nst:0,now);syncUI();try{bgmTick();}catch(e){}
- if(!el.ovT.hidden)drawBig(el.bigT,now,false);if(!el.ovE.hidden)drawBig(el.bigE,now,!endWin);if(!el.ovG.hidden)drawGacha(now);
+ if(!el.ovT.hidden)drawBig(el.bigT,now,false);if(!el.ovE.hidden)drawBig(el.bigE,now,!endWin);if(!el.ovG.hidden)drawGacha(now);try{drawConf();}catch(e){}
  requestAnimationFrame(loop);}
 
 function start(data){
@@ -2448,7 +2448,7 @@ function finishGacha(){GA.on=false;const out=GA.res,g=$('#gGrid');g.className='r
  g.innerHTML=out.map((o,i)=>{const w=TW[o.k];return `<div class="rc r-${w.rar}" style="animation-delay:${i*.07}s"><i class="rb ${w.rar}">${w.rar}</i><canvas width="120" height="120"></canvas><b>${out.length===1?(w.long||w.name):w.name}</b><span class="nw ${o.t==='plus'?'p':o.t==='yen'?'y':''}">${o.t==='new'?'NEW!':o.t==='plus'?(out.length===1?'+'+o.pl+' パワーアップ！':'+'+o.pl+' UP'):'+'+o.y+'えん'}</span></div>`;}).join('');
  g.querySelectorAll('canvas').forEach((c,i)=>drawIcon(c,out[i].k));
  $('#gNote').textContent=out.some(o=>o.t==='new')?'あたらしい ぶきは「ぶき へんせい」で つれていけるよ！':'おなじ ぶきが でると +1 で つよくなる（+5 まで）';
- $('#gStage').hidden=true;$('#gRes').hidden=false;gSync();const big=!!GPRE[GA.best],now=performance.now()/1000;if(big)startConf(GA.best==='LR',now);
+ $('#gStage').hidden=true;$('#gRes').hidden=false;gSync();const big=!!GPRE[GA.best],now=performance.now()/1000;if(big)startConf(GA.best==='LR',now);else stopConf();
  if(big&&GA.f3)S.urHit();else if(GA.best==='LR'){gFlash('fr');S.legend();}else if(GA.best!=='R')S.rare();else S.open();$('#gRes').classList.toggle('lr',GA.best==='LR');$('#gRes').classList.toggle('ur',GA.best==='UR');}
 /* gacha show: R/SR normal, UR gorgeous, LR super gorgeous */
 const GPRE={UR:1.5,LR:3},GPOST={UR:1.6,LR:3.4};
@@ -2480,7 +2480,7 @@ function gFirework(x,W,H,tp,lr){const k=Math.floor(tp/.42),rr=gRand(k+3),bx=70+r
  x.save();x.globalCompositeOperation='lighter';for(let i=0;i<36;i++){const a=i/36*PI*2,d=q*130*(1-q*.3),yy=by+Math.sin(a)*d+q*q*34;x.fillStyle=ghsl(h+(i%3)*.06,65,1-q);x.shadowColor=ghsl(h,60);x.shadowBlur=12;x.beginPath();x.arc(bx+Math.cos(a)*d,yy,6*(1-q)+1.6,0,PI*2);x.fill();}
  if(q<.25){const g=x.createRadialGradient(bx,by,0,bx,by,60);g.addColorStop(0,ghsl(h,85,1-q*4));g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(bx-60,by-60,120,120);}x.restore();}
 function gTrain(){if(GA.tr)return GA.tr;const g=new TH.Group(),c1=bulletTrain(24,1),c2=bulletTrain(24,0),c3=bulletTrain(24,1);c2.position.z=-26.5;c3.position.z=-53;c3.rotation.y=PI;g.add(c1,c2,c3);g.rotation.y=-PI/2;g.userData.cars=[c1,c2,c3];return GA.tr=g;}
-function drawGacha(now){drawConf(now);if($('#gStage').hidden)return;if(!GA.mach)GA.mach=gachaMachine();
+function drawGacha(now){if($('#gStage').hidden)return;if(!GA.mach)GA.mach=gachaMachine();
  const m=GA.mach,u=m.userData,best=GA.on?GA.best:'R',pre=GA.on?(GPRE[best]||0):0,post=GA.on?(GPOST[best]||0):0,t=GA.on?now-GA.t0:-1,tm=t-pre,col=GA.on?RAR[best].c:'#4f9dff',big=pre>0,lr=best==='LR';
  if(GA.on&&tm>=2.3+post){finishGacha();return;}
  if(big){if(!GA.f1){GA.f1=1;(lr?S.lrPre:S.urPre)();}if(tm>=1.95&&!GA.f2){GA.f2=1;gFlash(lr?'fr':'fp');(lr?S.legend:S.rare)();}if(tm>=2.3&&!GA.f3){GA.f3=1;if(lr){gFlash('fw');S.fanfare();}else S.urHit();}}
@@ -2509,7 +2509,8 @@ function drawGacha(now){drawConf(now);if($('#gStage').hidden)return;if(!GA.mach)
 const CONF={until:0,lr:false,t0:0,ps:null};
 function startConf(lr,now){const c=$('#gConf');if(!c)return;c.width=Math.round(innerWidth);c.height=Math.round(innerHeight);c.hidden=false;const rr=gRand(lr?11:4),n=lr?150:80;
  CONF.ps=[...Array(n)].map((_,i)=>({x:rr()*c.width,y:-20-rr()*c.height*.9,v:110+rr()*150,sw:rr()*6,w:6+rr()*7,h:9+rr()*9,r:rr()*6,rv:(rr()-.5)*10,c:lr?ghsl(rr(),60):['#a44dff','#ffd23f','#e8d0ff','#c890ff'][i%4]}));CONF.until=now+(lr?5.5:3);CONF.t0=now;CONF.lr=lr;}
-function drawConf(now){const c=$('#gConf');if(!c||!CONF.ps)return;if(now>CONF.until){c.hidden=true;CONF.ps=null;return;}const x=c.getContext('2d'),t=now-CONF.t0,fade=Math.min(1,(CONF.until-now)/.8);x.clearRect(0,0,c.width,c.height);
+function stopConf(){CONF.ps=null;CONF.until=0;const c=$('#gConf');if(c){c.hidden=true;c.getContext('2d').clearRect(0,0,c.width,c.height);}}
+function drawConf(){const c=$('#gConf');if(!c||!CONF.ps)return;const now=performance.now()/1000;if(now>CONF.until||curOv!=='gacha'){stopConf();return;}const x=c.getContext('2d'),t=now-CONF.t0,fade=Math.min(1,(CONF.until-now)/.8);x.clearRect(0,0,c.width,c.height);
  for(const p of CONF.ps){const y=p.y+p.v*t,xx=p.x+Math.sin(t*2+p.sw)*30;if(y<-20||y>c.height+20)continue;x.save();x.globalAlpha=fade;x.translate(xx,y);x.rotate(p.r+p.rv*t);x.scale(1,Math.abs(Math.cos(t*4+p.sw))+.15);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();}}
 /* bag */
 let bagSel=null,bagFrom='title';
@@ -2533,8 +2534,8 @@ $('#bDeckEdit').addEventListener('click',()=>openBag(null,'stage'));
 $('#bBag').addEventListener('click',()=>{bagFrom='title';},true);
 $('#bG1').addEventListener('click',()=>pull(1));$('#bG10').addEventListener('click',()=>pull(10));
 
-$('#bGOk').addEventListener('click',()=>{S.ui();$('#gRes').hidden=true;$('#gStage').hidden=false;$('#gCtl').hidden=false;gSync();});
-$('#bGBack').addEventListener('click',()=>{S.ui();toTitle();});
+$('#bGOk').addEventListener('click',()=>{S.ui();stopConf();$('#gRes').hidden=true;$('#gStage').hidden=false;$('#gCtl').hidden=false;gSync();});
+$('#bGBack').addEventListener('click',()=>{S.ui();stopConf();toTitle();});
 $('#bBBack').addEventListener('click',()=>{S.ui();backFromBag();});
 
 /* --- hidden reset: hold the title for 3 seconds --- */
