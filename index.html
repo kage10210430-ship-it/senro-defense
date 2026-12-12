@@ -231,9 +231,10 @@ b.fn{font-size:min(var(--fb),calc(100cqw / var(--n,1)))!important}
 .gocd{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--oj);font-size:17px;font-weight:900;display:grid;place-items:center;line-height:1;text-shadow:none;flex:none}.gocd[hidden]{display:none}
 
 /* menus: no in-game HUD behind them; gacha & bag get their own solid backdrop */
-body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body[data-ov=stage] .dock,body[data-ov=reset] .hud,body[data-ov=reset] .dock,body[data-ov=gacha] .app,body[data-ov=bag] .app{visibility:hidden}
+body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body[data-ov=stage] .dock,body[data-ov=reset] .hud,body[data-ov=reset] .dock,body[data-ov=unlock] .hud,body[data-ov=unlock] .dock,body[data-ov=gacha] .app,body[data-ov=bag] .app{visibility:hidden}
 #ov-gacha{background:radial-gradient(130% 85% at 50% 22%,#5a3a9e 0%,#2b1d66 52%,#160f38 100%)}
 #ov-bag{background:radial-gradient(130% 85% at 50% 22%,#2f7d4a 0%,#1c4f2e 58%,#11341e 100%)}
+#ov-title .yen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 </style>
 </head>
 <body>
@@ -346,6 +347,17 @@ body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body
 <div class="lbl">ぶき ずかん <span id="bCount"></span></div>
 <div class="wgrid" id="wGrid"></div>
 <button class="btn back" id="bBBack">もどる</button>
+</div>
+</div>
+
+<div class="ov" id="ov-unlock" hidden>
+<div class="box">
+<h2>ぜんぶ ひらく</h2>
+<p class="sub">すべての ステージを クリアずみ（★3）に して、ひみつの ぶきも ふくめた ぜんぶの ぶきを てに いれるよ。えんと ぶきの つよさは そのまま。</p>
+<div class="col">
+<button class="btn go" id="bUlNo">やめる</button>
+<button class="btn" id="bUlYes">ひらく</button>
+</div>
 </div>
 </div>
 
@@ -2351,11 +2363,11 @@ function bigHero(cn,now,sad){const fam=cn.id==='bigE',key=cn.id+(fam&&sad?'s':''
 
 /* ---------- UI ---------- */
 const el={lv:$('#uLives'),co:$('#uCoins'),wv:$('#uWave'),go:$('#bGo'),goT:$('#goT'),sk:$('#bSk'),skT:$('#skT'),skc:$('#skCd'),sp:$('#bSp'),tp:$('#tp'),hp:$('#hp'),
- ovT:$('#ov-title'),ovP:$('#ov-pause'),ovE:$('#ov-end'),ovS:$('#ov-stage'),ovG:$('#ov-gacha'),ovB:$('#ov-bag'),ovR:$('#ov-reset'),bigT:$('#bigT'),bigE:$('#bigE')};
+ ovT:$('#ov-title'),ovP:$('#ov-pause'),ovE:$('#ov-end'),ovS:$('#ov-stage'),ovG:$('#ov-gacha'),ovB:$('#ov-bag'),ovR:$('#ov-reset'),ovU:$('#ov-unlock'),bigT:$('#bigT'),bigE:$('#bigE')};
 let cards=[];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
-let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';}
+let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';}
 function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} ${TW[k].cost}キャッツ"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
  cards=[...sh.querySelectorAll('.card')];
  cards.forEach(b=>{const k=b.dataset.k;drawIcon(b.querySelector('canvas'),k);b.addEventListener('click',()=>pick(k));});}
@@ -2604,6 +2616,13 @@ $('#bGOk').addEventListener('click',()=>{S.ui();stopConf();$('#gRes').hidden=tru
 $('#bGBack').addEventListener('click',()=>{S.ui();stopConf();toTitle();});
 $('#bBBack').addEventListener('click',()=>{S.ui();backFromBag();});
 
+/* --- hidden unlock-all: hold the yen on the title for 3 seconds --- */
+(()=>{const y=$('#ov-title .yen');let tm=0;const stop=()=>{clearTimeout(tm);tm=0;};
+ y.addEventListener('pointerdown',()=>{stop();tm=setTimeout(()=>{tm=0;if(curOv==='title'){S.ui();showOv('unlock');}},3000);});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>y.addEventListener(t,stop));y.addEventListener('contextmenu',e=>e.preventDefault());
+ $('#bUlNo').addEventListener('click',()=>{S.ui();showOv('title');});
+ $('#bUlYes').addEventListener('click',()=>{save.stars=STAGES.map(()=>3);for(const k in TW)if(!(save.own[k]>=0))save.own[k]=0;
+  migrate();persist();buildShop();S.fanfare();openStage();});})();
 /* --- hidden reset: hold the title for 3 seconds --- */
 (()=>{const h=$('#ov-title h1');let tm=0;const stop=()=>{clearTimeout(tm);tm=0;};
  h.addEventListener('pointerdown',()=>{stop();tm=setTimeout(()=>{tm=0;if(curOv==='title'){S.ui();showOv('reset');}},3000);});
