@@ -229,6 +229,11 @@ b.fn{font-size:min(var(--fb),calc(100cqw / var(--n,1)))!important}
 @media (prefers-reduced-motion:reduce){.gjfx.on{animation:none}}
 
 .gocd{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--oj);font-size:17px;font-weight:900;display:grid;place-items:center;line-height:1;text-shadow:none;flex:none}.gocd[hidden]{display:none}
+
+/* menus: no in-game HUD behind them; gacha & bag get their own solid backdrop */
+body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body[data-ov=stage] .dock,body[data-ov=reset] .hud,body[data-ov=reset] .dock,body[data-ov=gacha] .app,body[data-ov=bag] .app{visibility:hidden}
+#ov-gacha{background:radial-gradient(130% 85% at 50% 22%,#5a3a9e 0%,#2b1d66 52%,#160f38 100%)}
+#ov-bag{background:radial-gradient(130% 85% at 50% 22%,#2f7d4a 0%,#1c4f2e 58%,#11341e 100%)}
 </style>
 </head>
 <body>
@@ -2350,7 +2355,7 @@ const el={lv:$('#uLives'),co:$('#uCoins'),wv:$('#uWave'),go:$('#bGo'),goT:$('#go
 let cards=[];
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
-let curOv=null;function showOv(n){curOv=n;el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';}
+let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';}
 function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} ${TW[k].cost}キャッツ"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
  cards=[...sh.querySelectorAll('.card')];
  cards.forEach(b=>{const k=b.dataset.k;drawIcon(b.querySelector('canvas'),k);b.addEventListener('click',()=>pick(k));});}
@@ -2436,8 +2441,8 @@ const ro=new ResizeObserver(fit);ro.observe($('#board'));
 
 const safe=(f,tag)=>{try{f();}catch(e){if(!safe[tag]){safe[tag]=1;console.warn(tag,e);}}};
 function loop(ms){requestAnimationFrame(loop);const now=ms/1000,dt=Math.min(.05,now-(last||now));last=now;
- const nst=G.demo?1:G.speed*BASE_SPD;TSC=nst;if(G.mode==='play'&&!paused)safe(()=>{for(let i=0;i<nst;i++){update(dt);if(G.mode!=='play')break;}},'update');
- safe(()=>render(G.mode==='play'&&!paused?dt*nst:0,now),'render');safe(syncUI,'ui');safe(bgmTick,'bgm');
+ const nst=G.demo?1:G.speed*BASE_SPD,hideBd=G.demo&&(curOv==='gacha'||curOv==='bag');TSC=nst;if(G.mode==='play'&&!paused&&!hideBd)safe(()=>{for(let i=0;i<nst;i++){update(dt);if(G.mode!=='play')break;}},'update');
+ if(!hideBd)safe(()=>render(G.mode==='play'&&!paused?dt*nst:0,now),'render');safe(syncUI,'ui');safe(bgmTick,'bgm');
  if(!el.ovT.hidden)safe(()=>drawBig(el.bigT,now,false),'bigT');if(!el.ovE.hidden)safe(()=>drawBig(el.bigE,now,!endWin),'bigE');if(!el.ovG.hidden)safe(()=>drawGacha(now),'gacha');safe(drawConf,'conf');}
 
 function start(data){
