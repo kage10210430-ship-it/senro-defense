@@ -206,6 +206,7 @@ body{background-image:radial-gradient(circle at 18% 22%,var(--g2) 0 54px,transpa
 .gres.lr::before{content:'★ レジェンドレア ゲット！ ★';background:linear-gradient(90deg,#ff4d5e,#ffb02e,#e8c000,#3fbf55,#3f8fff,#8a5bff,#ff4d5e);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lrt 2s linear infinite}
 @keyframes lrt{to{background-position:200% 0}}
 .gres.ur::before{content:'★ ウルトラレア ゲット！ ★';color:#8a2ee8;text-shadow:0 0 10px #e3c6ff}
+.gstage{cursor:default}
 </style>
 </head>
 <body>
@@ -296,7 +297,7 @@ body{background-image:radial-gradient(circle at 18% 22%,var(--g2) 0 54px,transpa
 <div class="box wide">
 <h2>ぶきガチャ</h2>
 <div class="yen"><svg aria-hidden="true"><use href="#i-yen"/></svg><b id="gYen">0</b><span>えん</span></div>
-<div class="gstage" id="gStage"><canvas id="gcv" width="560" height="460"></canvas><div class="gskip" id="gSkip">タップで スキップ</div></div>
+<div class="gstage" id="gStage"><canvas id="gcv" width="560" height="460"></canvas></div>
 <div class="gres" id="gRes" hidden><div class="rgrid" id="gGrid"></div><p class="gnote" id="gNote"></p><button class="btn go" id="bGOk">OK</button></div>
 <div id="gCtl">
 <div class="row2">
@@ -1659,16 +1660,16 @@ const EN={slime:{nm:'スライム',hp:32,spd:38,gold:5,r:12,life:1,col:'#cdf2b4'
 mama:{nm:'ママ',hp:520,spd:19,gold:50,r:18,life:5,boss:1,col:'#a9c8f0',h:22,top:54},sun:{nm:'サングラスママ',hp:600,spd:21,gold:70,r:18,life:5,boss:1,col:'#ffe27a',h:22,top:58},angry:{nm:'おこったママ',hp:1700,spd:16,gold:150,r:22,life:10,boss:1,col:'#f6a5a5',h:28,top:72},
 golem:{nm:'さくらゴーレム',hp:1900,spd:13,gold:150,r:24,life:10,boss:1,big:1,arm:12,col:'#d8c8b8',h:30,top:84,bye:'ゴゴ… ねむく なった'},
 hanao:{nm:'ハナオバケ',hp:1500,spd:16,gold:150,r:24,life:10,boss:1,big:1,sum:'bee',sumN:3,sumP:6,col:'#ff8fb1',h:30,top:86,bye:'しおしお〜'},
-troll:{nm:'もりの トロル',hp:1800,spd:14,gold:160,r:24,life:10,boss:1,big:1,dcd:6,dd:1.4,dm:2.8,col:'#8fcf7a',h:30,top:90,bye:'おなか すいた〜'},
-tako:{nm:'おおダコ',hp:1700,spd:15,gold:160,r:26,life:10,boss:1,big:1,frzP:8,frzR:95,frzD:2.4,frzC:'#3a3048',frzT:'スミ！',col:'#ff8a6a',h:26,top:80,bye:'うみに かえる〜'},
-pump:{nm:'カボチャおう',hp:1700,spd:15,gold:170,r:24,life:10,boss:1,big:1,sum:'ghost',sumN:2,sumP:7,col:'#ffa64a',h:30,top:90,bye:'ハロウィンは おわり…'},
-kappa:{nm:'カッパの おやぶん',hp:1800,spd:15,gold:170,r:24,life:10,boss:1,big:1,heal:.05,healP:5,col:'#7fd08a',h:30,top:86,bye:'さらが かわいた〜'},
+troll:{nm:'もりの トロル',hp:1080,spd:14,gold:160,r:24,life:10,boss:1,big:1,dcd:6,dd:1.4,dm:2.8,col:'#8fcf7a',h:30,top:90,bye:'おなか すいた〜'},
+tako:{nm:'おおダコ',hp:1020,spd:15,gold:160,r:26,life:10,boss:1,big:1,frzP:8,frzR:95,frzD:2.4,frzC:'#3a3048',frzT:'スミ！',col:'#ff8a6a',h:26,top:80,bye:'うみに かえる〜'},
+pump:{nm:'カボチャおう',hp:1020,spd:15,gold:170,r:24,life:10,boss:1,big:1,sum:'ghost',sumN:2,sumP:7,col:'#ffa64a',h:30,top:90,bye:'ハロウィンは おわり…'},
+kappa:{nm:'カッパの おやぶん',hp:900,spd:15,gold:170,r:24,life:10,boss:1,big:1,heal:.03,healP:5,col:'#7fd08a',h:30,top:86,bye:'さらが かわいた〜'},
 mummy:{nm:'ミイラおう',hp:1500,spd:15,gold:180,r:24,life:10,boss:1,big:1,revive:1,arm:4,col:'#efe4c8',h:30,top:90,bye:'こんどこそ ねむる…'},
 yuki:{nm:'ゆきおんな',hp:1800,spd:16,gold:180,r:24,life:10,boss:1,big:1,frzP:8,frzR:110,frzD:2.6,frzC:'#bfeeff',frzT:'ふぶき！',col:'#e6f4ff',h:32,top:92,bye:'とけちゃう…'},
 vamp:{nm:'きゅうけつきの じょおう',hp:1900,spd:17,gold:190,r:24,life:10,boss:1,big:1,hidP:6,hidD:1.5,sum:'bat',sumN:3,sumP:8,col:'#c8a0ff',h:34,top:94,bye:'あさひが まぶしい…'},
-oni:{nm:'あかおに',hp:2200,spd:15,gold:200,r:26,life:10,boss:1,big:1,grdP:5,grdD:1.6,dcd:7,dd:1.2,dm:2.4,col:'#ff7a6a',h:34,top:100,bye:'まめは いたい〜'},
+oni:{nm:'あかおに',hp:1430,spd:15,gold:200,r:26,life:10,boss:1,big:1,grdP:5,grdD:1.6,dcd:7,dd:1.2,dm:2.4,col:'#ff7a6a',h:34,top:100,bye:'まめは いたい〜'},
 dragon:{nm:'ドラゴン',hp:2000,spd:17,gold:210,r:26,life:10,boss:1,big:1,fly:1,frzP:9,frzR:90,frzD:2,frzC:'#ff9a5a',frzT:'ほのお！',col:'#ff9a5a',h:44,top:100,bye:'すに かえる…'},
-maou:{nm:'まおう',hp:2400,spd:14,gold:240,r:26,life:10,boss:1,big:1,sum:'mix',sumN:3,sumP:8,grdP:6,grdD:1.6,heal:.03,healP:6,col:'#b48cff',h:36,top:104,bye:'おぼえて おれ〜'},
+maou:{nm:'まおう',hp:1920,spd:14,gold:240,r:26,life:10,boss:1,big:1,sum:'mix',sumN:3,sumP:8,grdP:6,grdD:1.6,heal:.03,healP:6,col:'#b48cff',h:36,top:104,bye:'おぼえて おれ〜'},
 neko:{nm:'ねこますたー',hp:2700,spd:16,gold:500,r:26,life:20,boss:1,big:1,sum:'neko2',sumN:2,sumP:9,frzP:10,frzR:130,frzD:2.2,frzC:'#ffd0e0',frzT:'ねこだまし！',hidP:7,hidD:1.4,tele:60,teleP:8,heal:.02,healP:4,col:'#ffd0e0',h:36,top:104,bye:'にゃ… まいった。'},
 neko2:{nm:'ねこぶんしん',hp:160,spd:34,gold:2,r:14,life:2,col:'#ffe0ea',h:18}};
 const THEMES=[
@@ -1950,7 +1951,7 @@ function update(dt){const st=STAGES[G.si],h=G.hero;G.t+=dt;
   if(e.hop!=null){if(e.stunT<=0&&h.block!==e.id)e.hop+=dt;e.air=(e.hop%1)<.45&&e.stunT<=0&&h.block!==e.id?1:0;}
   if(e.stunT>0){e.stunT-=dt;continue;}if(h.block===e.id)continue;
   e.d+=espd(e)*dt;
-  if(e.d>=st.len){e.dead=1;if(!G.demo){const L=EN[e.k].life;G.lives=Math.max(0,G.lives-L);G.shake=.3;const E=st.px[st.px.length-1];fx('drip',E[0],E[1]-22);addText(E[0],E[1]-44,'-'+L,'#ff8a5c',15);if(EN[e.k].boss)addText(clamp(E[0],60,W-60),E[1]-66,'ジュース ぼっしゅう！','#ffb3c8',13,1.6);S.ow();}continue;}
+  if(e.d>=st.len){e.dead=1;if(!G.demo){const L=EN[e.k].big?G.lives:EN[e.k].life;if(EN[e.k].big)G.bossIn=e.k;G.lives=Math.max(0,G.lives-L);G.shake=.3;const E=st.px[st.px.length-1];fx('drip',E[0],E[1]-22);addText(E[0],E[1]-44,'-'+L,'#ff8a5c',15);if(EN[e.k].boss)addText(clamp(E[0],60,W-60),E[1]-66,'ジュース ぼっしゅう！','#ffb3c8',13,1.6);S.ow();}continue;}
   const p=pathPos(st,e.d);if(p[2])e.dir=Math.sign(p[2]);e.x=p[0];e.y=p[1];}
  // hero
  h.swing=Math.max(0,h.swing-dt);h.spin=Math.max(0,h.spin-dt);h.sk=Math.max(0,h.sk-dt);h.mouth=Math.max(0,h.mouth-dt);h.cd-=dt;
@@ -2325,7 +2326,7 @@ function endGame(win){G.mode=win?'win':'lose';sel=place=null;let stars=0;const s
  else{yen=Math.round((200+100*si)*.2*G.clr/st.waves/10)*10;S.lose();}
  save.yen+=yen;persist();
  $('#endT').textContent=win?'やったね！':'ざんねん…';
- $('#endM').textContent=win?(st.secret?'ねこますたーを たおした！ '+heroName()+'は せかいいち つよい！':opened?'うらステージが ひらいた！ さいきょうの「ねこますたー」が まっているぞ…':heroName()+'が ジュースを まもりきった！ ママも にっこり。'):'ジュースを のまれちゃった。ガチャで ぶきを つよくして、もういちど やってみよう！';
+ $('#endM').textContent=win?(st.secret?'ねこますたーを たおした！ '+heroName()+'は せかいいち つよい！':opened?'うらステージが ひらいた！ さいきょうの「ねこますたー」が まっているぞ…':heroName()+'が ジュースを まもりきった！ ママも にっこり。'):G.bossIn?EN[G.bossIn].nm+'に ジュースを のまれちゃった！ ボスは ゴールに いかせちゃ だめ。ぶきを つよくして、もういちど やってみよう！':'ジュースを のまれちゃった。ガチャで ぶきを つよくして、もういちど やってみよう！';
  const es=$('#endS');es.innerHTML=[0,1,2].map(i=>`<svg class="${i<stars?'f':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('');es.hidden=!win;
  const ey=$('#endY');ey.hidden=!yen;ey.innerHTML=`<svg aria-hidden="true"><use href="#i-yen"/></svg>+${yen.toLocaleString('ja-JP')}えん${win&&first?' <small>はじめての クリアで 2ばい！</small>':''}`;
  $('#bNext').hidden=!(win&&si<STAGES.length-1&&unlocked(si+1));endWin=win;showOv('end');lastUI='';}
@@ -2414,7 +2415,7 @@ function renderStages(){const w=$('#stages');
 /* gacha */
 const GA={on:false,t0:0,res:null,best:'R',mach:null,snd:0};
 function openGacha(){S.ui();GA.on=false;$('#gRes').hidden=true;$('#gCtl').hidden=false;$('#gStage').hidden=false;gSync();showOv('gacha');}
-function gSync(){$('#gYen').textContent=yenS(save.yen);$('#bG1').disabled=save.yen<G1;$('#bG10').disabled=save.yen<G10;$('#gPity').textContent=`あと ${PITY-save.pity}かいで UR いじょうが かくてい`;$('#gSkip').hidden=!GA.on;syncTitle();}
+function gSync(){$('#gYen').textContent=yenS(save.yen);$('#bG1').disabled=save.yen<G1;$('#bG10').disabled=save.yen<G10;$('#gPity').textContent=`あと ${PITY-save.pity}かいで UR いじょうが かくてい`;syncTitle();}
 function roll(min){save.pity++;let r;if(save.pity>=PITY)r=R()<1/6?'LR':'UR';else{const x=R()*100;r=x<RAR.LR.p?'LR':x<RAR.LR.p+RAR.UR.p?'UR':x<RAR.LR.p+RAR.UR.p+RAR.SR.p?'SR':'R';}
  if(min&&r==='R')r='SR';if(r==='UR'||r==='LR')save.pity=0;const ks=ALLK.filter(k=>TW[k].rar===r);return ks[(R()*ks.length)|0];}
 function pull(n){const cost=n===10?G10:G1;if(GA.on)return;if(save.yen<cost){toast('えんが たりないよ。ステージを クリアしよう！');return;}
@@ -2509,7 +2510,7 @@ $('#bSBack').addEventListener('click',()=>{S.ui();toTitle();});
 $('#bDeckEdit').addEventListener('click',()=>openBag(null,'stage'));
 $('#bBag').addEventListener('click',()=>{bagFrom='title';},true);
 $('#bG1').addEventListener('click',()=>pull(1));$('#bG10').addEventListener('click',()=>pull(10));
-$('#gStage').addEventListener('click',()=>{if(GA.on)GA.t0-=10;});
+
 $('#bGOk').addEventListener('click',()=>{S.ui();$('#gRes').hidden=true;$('#gStage').hidden=false;$('#gCtl').hidden=false;gSync();});
 $('#bGBack').addEventListener('click',()=>{S.ui();toTitle();});
 $('#bBBack').addEventListener('click',()=>{S.ui();backFromBag();});
