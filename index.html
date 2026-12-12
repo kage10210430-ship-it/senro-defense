@@ -227,6 +227,8 @@ b.fn{font-size:min(var(--fb),calc(100cqw / var(--n,1)))!important}
 .yenget.gotm{flex-direction:column;gap:2px;color:#c8102e;font-size:18px;line-height:1.3;text-align:center}
 .yenget.gotm canvas{width:96px;height:96px;filter:drop-shadow(0 0 10px rgba(255,90,120,.7))}
 @media (prefers-reduced-motion:reduce){.gjfx.on{animation:none}}
+
+.gocd{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--oj);font-size:17px;font-weight:900;display:grid;place-items:center;line-height:1;text-shadow:none;flex:none}.gocd[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -273,7 +275,7 @@ b.fn{font-size:min(var(--fb),calc(100cqw / var(--n,1)))!important}
 <div class="shop" id="shop"></div>
 <div class="acts">
 <button class="btn sk" id="bSk"><svg class="ic" aria-hidden="true"><use href="#i-spin"/></svg><span id="skT">ひっさつ</span><i class="cd" id="skCd"></i></button>
-<button class="btn go" id="bGo"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="goT">スタート！</span></button>
+<button class="btn go" id="bGo"><svg class="ic" id="goIc" aria-hidden="true"><use href="#i-play"/></svg><b id="goCd" class="gocd" hidden></b><span id="goT">スタート！</span></button>
 <button class="btn" id="bSp" aria-label="はやさ">×1</button>
 </div>
 </footer>
@@ -1728,7 +1730,7 @@ const STAGES=[
  {name:'なつまつり',theme:9,boss:'oni',path:[[6,-1],[6,3],[2,3],[2,7],[6,7],[6,12]],waves:12,mul:6,spd:1.16,coins:330,skip:4,cnt:1.4,ros:{a:['frog','penguin','mouse'],f:['ghost','bee'],t:['kslime','crab']}},
  {name:'ゆうやけ こうえん',theme:10,boss:'dragon',path:[[4,-1],[4,4],[7,4],[7,8],[1,8],[1,12]],waves:12,mul:6.3,spd:1.18,coins:360,skip:4,cnt:1.45,ros:{a:['penguin','mouse','slime','frog'],f:['bee','ghost','bat'],t:['crab','snail']}},
  {name:'ほしぞらの えき',theme:11,boss:'maou',path:[[1,-1],[1,6],[7,6],[7,12]],waves:12,mul:7.6,spd:1.2,coins:400,skip:5,cnt:1.5,ros:{a:['slime','mouse','frog','penguin'],f:['ghost','bee','bat'],t:['kslime','crab','snail','bug']}},
- {name:'ねこの みやこ',theme:12,boss:'neko',secret:1,path:[[7,-1],[7,1],[1,1],[1,3],[7,3],[7,5],[1,5],[1,7],[7,7],[7,9],[1,9],[1,12]],waves:12,mul:11,spd:1.25,coins:450,skip:3,cnt:1.6,ros:{a:['penguin','frog','mouse','slime'],f:['ghost','bat','bee'],t:['kslime','snail','crab']}}
+ {name:'ねこの みやこ',theme:12,boss:'neko',secret:1,path:[[7,-1],[7,1],[1,1],[1,3],[7,3],[7,5],[1,5],[1,7],[7,7],[7,9],[1,9],[1,12]],waves:15,wsc:11/14,mul:11,spd:1.25,coins:450,skip:3,cnt:1.6,ros:{a:['penguin','frog','mouse','slime'],f:['ghost','bat','bee'],t:['kslime','snail','crab']}}
 ];
 const SROW=n=>{let s=n*7919+13;return()=>(s=s*16807%2147483647)/2147483647;};
 STAGES.forEach((st,si)=>{
@@ -1744,7 +1746,7 @@ STAGES.forEach((st,si)=>{
  take(near,'crossing');take(p=>p[0]===0||p[0]===8,'signal');take(near,'sign');if(st.theme!==8&&st.theme<11)take(p=>p[1]>3&&p[1]<11,'train');
  for(let i=0;i<4&&cand.length;i++){const[c,r]=cand.shift();st.decor.push([th.deco[i%th.deco.length],c,r]);}
  st.decor.forEach(([,c,r])=>st.block.add(c+','+r));
- const SL={slime:'a',bat:'f',bug:'t'};st.wv=[];for(let w=0;w<st.waves;w++){const def=WAVES[Math.min(14,w+st.skip)].map(([k,n,g],gi)=>{if(k==='mama')return[(si>=8||(si>=6&&w%2))?'sun':'mama',n,g];const L=st.ros[SL[k]],kk=L[(w+gi*2)%L.length],wt=EN[kk].wt||1;return[kk,Math.max(1,Math.round(n*st.cnt/wt)),g*wt/Math.sqrt(st.cnt)];});st.wv.push(def);}
+ const SL={slime:'a',bat:'f',bug:'t'};st.wv=[];for(let w=0;w<st.waves;w++){const def=WAVES[Math.min(14,Math.round(w*(st.wsc||1))+st.skip)].map(([k,n,g],gi)=>{if(k==='mama')return[(si>=8||(si>=6&&w%2))?'sun':'mama',n,g];const L=st.ros[SL[k]],kk=L[(w+gi*2)%L.length],wt=EN[kk].wt||1;return[kk,Math.max(1,Math.round(n*st.cnt/wt)),g*wt/Math.sqrt(st.cnt)];});st.wv.push(def);}
  st.kinds=[...new Set([...st.ros.a,...st.ros.f,...st.ros.t])];
 });
 const LINES={mama:['ジュースは 1日1ぱい！','はみがき したの？','もう ねる じかんよ〜'],sun:['ピース！','ひやけどめ ぬった？','すいぶん ほきゅう！','いくわよ〜！'],angry:['こらーっ！！','まちなさーい！','おもちゃ かたづけなさい！'],
@@ -1781,6 +1783,7 @@ const TW={
 const ALLK=Object.keys(TW),STARTER=['sword','shotgun','magnum','hammer','butter'];
 let ORDER=STARTER.slice();
 const ts=(tw,p)=>TW[tw.k][p][tw.lv-1];
+const maxPl=k=>TW[k]&&(TW[k].rar==='UR'||TW[k].rar==='LR'||TW[k].rar==='EX')?10:5;
 const dmgOf=tw=>ts(tw,'dmg')*(1+.1*(tw.pl||0));
 const upCost=(k,lv)=>Math.round(TW[k].cost*(lv===1?.75:1.25)/5)*5;
 const sellV=tw=>Math.floor(tw.spent*.7);
@@ -1910,7 +1913,7 @@ function startWave(){const st=STAGES[G.si];if(G.mode!=='play')return;if(!G.demo&
  G.spawning=q;G.spawnT=0;G.wave++;
  if(!G.demo){const mm=def.some(g=>g[0]==='mama'),sm=def.some(g=>g[0]==='sun');G.seen=G.seen||[];const nw=def.map(g=>g[0]).filter((k,i,a)=>!EN[k].boss&&!G.seen.includes(k)&&a.indexOf(k)===i);G.seen.push(...nw);G.banner={txt:'ウェーブ '+G.wave,sub:fin?'さいご！ ボス「'+EN[st.boss].nm+'」が くるぞ！':pre?'おこったママが くるぞ！':sm?'サングラスママが くるぞ！':mm?'ママが くるぞ！':nw.length&&G.wave>1?'あたらしい てき：'+nw.map(k=>EN[k].nm).join('・'):'',t:fin?2.4:1.8,dur:fin?2.4:1.8};S.pop();}
  lastUI='';}
-function spawn(k,w){const d=EN[k],st=STAGES[G.si],m=(1+.2*w+.024*w*w)*(G.demo?.6:Math.pow(st.mul,.45+.55*Math.min(1,w/6))),hp=Math.round(d.hp*m),p=pathPos(st,0);
+function spawn(k,w){const d=EN[k],st=STAGES[G.si],ws=w*(G.demo?1:st.wsc||1),m=(1+.2*ws+.024*ws*ws)*(G.demo?.6:Math.pow(st.mul,.45+.55*Math.min(1,ws/6))),hp=Math.round(d.hp*m),p=pathPos(st,0);
  const e={id:G.nid++,k,w,d:0,hp,max:hp,x:p[0],y:p[1],dir:1,slowT:0,slowF:0,stunT:0,hit:0,ph:R()*6,bub:0,ice:0};if(d.boss&&!G.demo){e.sayCD=.4;e.sayT=0;e.sn=0;e.say='';}if(k==='sun'||d.dcd){e.dash=0;e.dcd=(k==='sun'?3:1)+R()*2;}if(d.hop){e.hop=R();e.air=0;}if(d.ghost){e.hc=R()*3;e.hid=0;}if(d.hidP){e.hc=0;e.hid=0;}if(d.guard){e.gc=R()*3;e.grd=0;}if(d.grdP){e.gc=0;e.grd=0;}
  if(d.sumP)e.sc=d.sumP*.6;if(d.frzP)e.fc=d.frzP*.55;if(d.healP)e.hlc=d.healP;if(d.teleP)e.tc=d.teleP;
  if(d.big&&!G.demo){addText(clamp(e.x+0,80,W-80),60,d.nm+' あらわる！','#ff8fb1',16,2.2);G.shake=Math.max(G.shake,.25);}G.enemies.push(e);return e;}
@@ -2368,7 +2371,8 @@ function syncUI(){const st=STAGES[G.si],h=G.hero;el.skc.style.width=(h.sk/18*100
  el.lv.textContent=G.demo?20:G.lives;el.co.textContent=G.coins;el.wv.textContent=Math.min(G.wave,st.waves)+'/'+st.waves;
  cards.forEach(b=>{const k=b.dataset.k;b.classList.toggle('poor',G.coins<TW[k].cost||trainMax(k));b.classList.toggle('on',place===k);});
  const can=!G.demo&&G.mode==='play'&&G.wave<st.waves&&!G.spawning.length;el.go.disabled=!can;
- el.goT.textContent=G.wave===0?'スタート！':G.spawning.length?'てきが くるよ…':G.wave>=st.waves?'さいごの ウェーブ':G.auto>0&&!G.enemies.length?'つぎの ウェーブ '+Math.ceil(G.auto):'つぎの ウェーブ';
+ el.goT.textContent=G.wave===0?'スタート！':G.spawning.length?'てきが くるよ…':G.wave>=st.waves?'さいごの ウェーブ':'つぎの ウェーブ';
+ {const cd=G.auto>0&&!G.enemies.length&&!G.spawning.length?Math.ceil(G.auto):0,ce=$('#goCd'),ic=$('#goIc');if(ce){ce.hidden=!cd;ce.textContent=cd||'';}if(ic)ic.style.display=cd?'none':'';}
  el.go.classList.toggle('pulse',can&&!G.enemies.length);
  el.sk.disabled=G.demo||h.sk>0;el.skT.textContent=h.sk>0?Math.ceil(h.sk)+'びょう':'ひっさつ';el.sp.textContent='×'+G.speed;
  const tw=selTw();
@@ -2468,7 +2472,7 @@ const STORY=[
  'あかい とりいの むこう、ねこの みやこを おさめる なぞの おとこ。きつねに みえるけど じつは ねこ。ぶんしんの じゅつ、ねこだまし、しゅんかんいどう… すべての わざを つかいこなす。'];
 function migrate(){
  if(typeof save.yen!=='number'||!(save.yen>=0))save.yen=1000;save.yen=Math.floor(save.yen);
- if(!save.own||typeof save.own!=='object'||Array.isArray(save.own))save.own={};for(const k in save.own)if(!TW[k]||!(save.own[k]>=0))delete save.own[k];else save.own[k]=clamp(save.own[k]|0,0,5);
+ if(!save.own||typeof save.own!=='object'||Array.isArray(save.own))save.own={};for(const k in save.own)if(!TW[k]||!(save.own[k]>=0))delete save.own[k];else save.own[k]=clamp(save.own[k]|0,0,maxPl(k));
  if(!save.lp){if(save.own.papa>=0){delete save.own.papa;if(Array.isArray(save.deck)){save.deck=save.deck.filter(k=>k!=='papa');if(!save.deck.includes('hammer')&&save.deck.length<5)save.deck.push('hammer');}}save.lp=1;}
  STARTER.forEach(k=>{if(!(save.own[k]>=0))save.own[k]=0;});
  if(!Array.isArray(save.deck))save.deck=STARTER.slice();save.deck=save.deck.filter((k,i,a)=>TW[k]&&save.own[k]>=0&&a.indexOf(k)===i).slice(0,5);if(!save.deck.length)save.deck=STARTER.slice();
@@ -2498,12 +2502,12 @@ function roll(min){save.pity++;let r;if(save.pity>=PITY)r=R()<1/6?'LR':'UR';else
  if(min&&r==='R')r='SR';if(r==='UR'||r==='LR')save.pity=0;const ks=ALLK.filter(k=>TW[k].rar===r);return ks[(R()*ks.length)|0];}
 function pull(n){const cost=n===10?G10:G1;if(GA.on)return;if(save.yen<cost){toast('えんが たりないよ。ステージを クリアしよう！');return;}
  save.yen-=cost;const res=[];for(let i=0;i<n;i++)res.push(roll(n===10&&i===n-1&&res.every(k=>TW[k].rar==='R')));
- GA.res=res.map(k=>{let t,y=0;if(!(save.own[k]>=0)){save.own[k]=0;t='new';}else if(save.own[k]<5){save.own[k]++;t='plus';}else{y=REFUND[TW[k].rar];save.yen+=y;t='yen';}return{k,t,y,pl:save.own[k]};});
+ GA.res=res.map(k=>{let t,y=0;if(!(save.own[k]>=0)){save.own[k]=0;t='new';}else if(save.own[k]<maxPl(k)){save.own[k]++;t='plus';}else{y=REFUND[TW[k].rar];save.yen+=y;t='yen';}return{k,t,y,pl:save.own[k]};});
  persist();GA.best=RORD.find(r=>res.some(k=>TW[k].rar===r));GA.on=true;GA.t0=performance.now()/1000;GA.snd=0;GA.f1=GA.f2=GA.f3=0;GA.duck=GA.t0+(GPRE[GA.best]?GPRE[GA.best]+2.3+GPOST[GA.best]+2.5:0);$('#gCtl').hidden=true;gSync();S.gacha();}
 function finishGacha(){GA.on=false;const out=GA.res,g=$('#gGrid');g.className='rgrid'+(out.length===1?' one':'');
  g.innerHTML=out.map((o,i)=>{const w=TW[o.k];return `<div class="rc r-${w.rar}" style="animation-delay:${i*.07}s"><i class="rb ${w.rar}">${w.rar}</i><canvas width="120" height="120"></canvas>${nmB(out.length===1?(w.long||w.name):w.name)}<span class="nw ${o.t==='plus'?'p':o.t==='yen'?'y':''}">${o.t==='new'?'NEW!':o.t==='plus'?(out.length===1?'+'+o.pl+' パワーアップ！':'+'+o.pl+' UP'):'+'+o.y+'えん'}</span></div>`;}).join('');
  g.querySelectorAll('canvas').forEach((c,i)=>{try{drawIcon(c,out[i].k);}catch(e){}});
- $('#gNote').textContent=out.some(o=>o.t==='new')?'あたらしい ぶきは「ぶき へんせい」で つれていけるよ！':'おなじ ぶきが でると +1 で つよくなる（+5 まで）';
+ $('#gNote').textContent=out.some(o=>o.t==='new')?'あたらしい ぶきは「ぶき へんせい」で つれていけるよ！':'おなじ ぶきが でると +1 で つよくなる（R・SRは +5、UR いじょうは +10 まで）';
  $('#gStage').hidden=true;$('#gRes').hidden=false;gSync();const big=!!GPRE[GA.best],now=performance.now()/1000;if(big)startConf(GA.best==='LR',now);else stopConf();
  if(big&&GA.f3)S.urHit();else if(GA.best==='LR'){gFlash('fr');S.legend();}else if(GA.best!=='R')S.rare();else S.open();$('#gRes').classList.toggle('lr',GA.best==='LR');$('#gRes').classList.toggle('ur',GA.best==='UR');}
 /* gacha show: R/SR normal, UR gorgeous, LR super gorgeous */
