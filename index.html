@@ -1769,7 +1769,7 @@ const upCost=(k,lv)=>Math.round(TW[k].cost*(lv===1?.75:1.25)/5)*5;
 const sellV=tw=>Math.floor(tw.spent*.7);
 const heroName=()=>(save.name||'').trim()||'ゆうしゃ';
 const rewMul=si=>si===10||si===11?4:2;
-const rewBase=si=>si===11?15000:(200+100*si)*rewMul(si);
+const rewBase=si=>si===11?30000:(200+100*si)*rewMul(si);
 const stageReward=(si,stars,first)=>Math.round(rewBase(si)*(1+.25*(stars-1))*(first?2:1)/10)*10;
 const nmB=s=>`<b class="fn" style="--n:${[...s].length}">${s}</b>`;
 
