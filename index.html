@@ -357,6 +357,7 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 .thi i svg{width:44px;height:44px;padding:10px;border-radius:50%;background:rgba(255,255,255,.88);color:#a8306a;fill:#a8306a}
 .thc b{font-size:15px}.thc small{font-size:12px;opacity:.7}
 .thw{text-align:center;margin:4px 0 0;font-size:13px;opacity:.8}
+.plus.mx{background:linear-gradient(135deg,#ff4a7a,#ffb22e);color:#fff;letter-spacing:.04em;box-shadow:0 0 0 1.5px #fff8ea}
 </style>
 </head>
 <body>
@@ -2184,6 +2185,7 @@ const ALLK=Object.keys(TW),STARTER=['sword','shotgun','magnum','hammer','butter'
 let ORDER=STARTER.slice();
 const ts=(tw,p)=>TW[tw.k][p][tw.lv-1];
 const maxPl=k=>TW[k]&&(TW[k].rar==='UR'||TW[k].rar==='LR'||TW[k].rar==='EX')?10:5;
+const plTxt=k=>{const p=save.own[k]||0;return p>=maxPl(k)?'MAX':'+'+p;};
 const dmgOf=tw=>ts(tw,'dmg')*(1+.1*(tw.pl||0));
 const upCost=(k,lv)=>Math.round(TW[k].cost*(lv===1?.75:1.25)/5)*5;
 const sellV=tw=>Math.floor(tw.spent*.7);
@@ -3921,7 +3923,7 @@ const ICON={};
 function iconCv(k){if(!ICON[k]){const c=cnv(160,160);towerIcon(k,c.getContext('2d'));ICON[k]=c;}return ICON[k];}
 function drawIcon(cn,k,dark){const x=cn.getContext('2d'),w=cn.width,h=cn.height;x.clearRect(0,0,w,h);x.drawImage(iconCv(k),0,0,w,h);
  if(dark){x.globalCompositeOperation='source-atop';x.fillStyle='#6d6478';x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';x.fillStyle='#ffffff';x.strokeStyle='#4a4256';x.lineWidth=w*.03;x.font='800 '+(w*.34)+'px '+FONT;x.textAlign='center';x.textBaseline='middle';x.strokeText('？',w/2,h*.48);x.fillText('？',w/2,h*.48);}}
-function renderDeck(box,onPick){let h='';for(let i=0;i<5;i++){const k=save.deck[i];h+=k?`<button class="slot r-${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name}"><i class="rb ${TW[k].rar}">${TW[k].rar}</i>${save.own[k]?`<i class="plus">+${save.own[k]}</i>`:''}<canvas width="96" height="96"></canvas>${nmB(TW[k].name)}</button>`:'<div class="slot empty">あき</div>';}
+function renderDeck(box,onPick){let h='';for(let i=0;i<5;i++){const k=save.deck[i];h+=k?`<button class="slot r-${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name}"><i class="rb ${TW[k].rar}">${TW[k].rar}</i>${save.own[k]?`<i class="plus${save.own[k]>=maxPl(k)?' mx':''}">${plTxt(k)}</i>`:''}<canvas width="96" height="96"></canvas>${nmB(TW[k].name)}</button>`:'<div class="slot empty">あき</div>';}
  box.innerHTML=h;box.querySelectorAll('.slot[data-k]').forEach(b=>{drawIcon(b.querySelector('canvas'),b.dataset.k);b.addEventListener('click',()=>onPick(b.dataset.k));});}
 /* stages */
 function openStage(){S.ui();if(!unlocked(selStage))selStage=0;renderStages();renderDeck($('#sDeck'),k=>openBag(k,'stage'));if(!G.demo||G.si!==selStage){G=newGame(selStage,true);setupDemo();}showOv('stage');}
@@ -3942,7 +3944,7 @@ function pull(n){const cost=n===10?G10:G1;if(GA.on)return;if(save.yen<cost){toas
  GA.res=res.map(k=>{let t,y=0;if(!(save.own[k]>=0)){save.own[k]=0;t='new';}else if(save.own[k]<maxPl(k)){save.own[k]++;t='plus';}else{y=REFUND[TW[k].rar];save.yen+=y;t='yen';}return{k,t,y,pl:save.own[k]};});
  persist();GA.best=RORD.find(r=>res.some(k=>TW[k].rar===r));GA.on=true;GA.t0=performance.now()/1000;GA.snd=0;GA.f1=GA.f2=GA.f3=0;GA.duck=GA.t0+(GPRE[GA.best]?GPRE[GA.best]+2.3+GPOST[GA.best]+2.5:0);$('#gCtl').hidden=true;gSync();S.gacha();}
 function finishGacha(){GA.on=false;const out=GA.res,g=$('#gGrid');g.className='rgrid'+(out.length===1?' one':'');
- g.innerHTML=out.map((o,i)=>{const w=TW[o.k];return `<div class="rc r-${w.rar}" style="animation-delay:${i*.07}s"><i class="rb ${w.rar}">${w.rar}</i><canvas width="120" height="120"></canvas>${nmB(out.length===1?(w.long||w.name):w.name)}<span class="nw ${o.t==='plus'?'p':o.t==='yen'?'y':''}">${o.t==='new'?'NEW!':o.t==='plus'?(out.length===1?'+'+o.pl+' パワーアップ！':'+'+o.pl+' UP'):'+'+o.y+'えん'}</span></div>`;}).join('');
+ g.innerHTML=out.map((o,i)=>{const w=TW[o.k];return `<div class="rc r-${w.rar}" style="animation-delay:${i*.07}s"><i class="rb ${w.rar}">${w.rar}</i><canvas width="120" height="120"></canvas>${nmB(out.length===1?(w.long||w.name):w.name)}<span class="nw ${o.t==='plus'?'p':o.t==='yen'?'y':''}">${o.t==='new'?'NEW!':o.t==='plus'?(o.pl>=maxPl(o.k)?(out.length===1?'MAX！ パワーアップ！':'MAX！'):(out.length===1?'+'+o.pl+' パワーアップ！':'+'+o.pl+' UP')):'+'+o.y+'えん'}</span></div>`;}).join('');
  g.querySelectorAll('canvas').forEach((c,i)=>{try{drawIcon(c,out[i].k);}catch(e){}});
  $('#gNote').textContent=out.some(o=>o.t==='new')?'あたらしい ぶきは「ぶき へんせい」で つれていけるよ！':'おなじ ぶきが でると +1 で つよくなる（R・SRは +5、UR いじょうは +10 まで）';
  $('#gStage').hidden=true;$('#gRes').hidden=false;gSync();const big=!!GPRE[GA.best],now=performance.now()/1000;if(big)startConf(GA.best==='LR',now);else stopConf();
@@ -4014,12 +4016,12 @@ function drawConf(){const c=$('#gConf');if(!c||!CONF.ps)return;const now=perform
 let bagSel=null,bagFrom='title',bagPage=-1,bagPages=1,bagSwipe=0;
 function openBag(k,from){S.ui();bagSel=k||bagSel||save.deck[0];if(from)bagFrom=from;bagPage=-1;showOv('bag');renderBag();}
 function bar(v){return `<span class="bar"><i style="width:${Math.round(clamp(v,.06,1)*100)}%"></i></span>`;}
-function wcHTML(k){const o=save.own[k]>=0,t=TW[k];return `<button class="wc r-${t.rar}${o?'':' no'}${k===bagSel?' sel':''}" data-k="${k}" aria-label="${o?(t.long||t.name):'まだ もっていない ぶき'}"><i class="rb ${t.rar}">${t.rar}</i>${o&&save.own[k]?`<i class="plus">+${save.own[k]}</i>`:''}${save.deck.includes(k)?'<i class="in" title="へんせい中">✓</i>':''}<canvas width="112" height="112"></canvas>${nmB(o?t.name:'？？？')}</button>`;}
+function wcHTML(k){const o=save.own[k]>=0,t=TW[k];return `<button class="wc r-${t.rar}${o?'':' no'}${k===bagSel?' sel':''}" data-k="${k}" aria-label="${o?(t.long||t.name):'まだ もっていない ぶき'}"><i class="rb ${t.rar}">${t.rar}</i>${o&&save.own[k]?`<i class="plus${save.own[k]>=maxPl(k)?' mx':''}">${plTxt(k)}</i>`:''}${save.deck.includes(k)?'<i class="in" title="へんせい中">✓</i>':''}<canvas width="112" height="112"></canvas>${nmB(o?t.name:'？？？')}</button>`;}
 function renderBag(){renderDeck($('#bDeck'),k=>{bagSel=k;bagPage=-1;S.ui();renderBag();});
  const list=RORD.flatMap(r=>ALLK.filter(k=>TW[k].rar===r&&(!TW[k].hide||save.own[k]>=0))),own=list.filter(k=>save.own[k]>=0).length;$('#bCount').textContent=own+'/'+list.length;
  const k=bagSel,t=TW[k],o=save.own[k]>=0,inD=save.deck.includes(k),pl=o?save.own[k]:0,d=$('#wDet');
  const dmg=t.dmg[0]*(1+.1*pl)*(t.n&&k!=='papa'?t.n[0]*.7:1),rng=t.rng[0];
- d.innerHTML=`<canvas width="192" height="192"></canvas><h3>${o?(t.long||t.name):'？？？'}<small style="color:${RAR[t.rar].c}">${t.rar}・${RAR[t.rar].full}${pl?'・+'+pl+'（こうげき +'+pl*10+'%）':''}</small></h3>
+ d.innerHTML=`<canvas width="192" height="192"></canvas><h3>${o?(t.long||t.name):'？？？'}<small style="color:${RAR[t.rar].c}">${t.rar}・${RAR[t.rar].full}${pl?'・'+(pl>=maxPl(k)?'MAX':'+'+pl)+'（こうげき +'+pl*10+'%）':''}</small></h3>
  <div class="st">こうげき${bar(Math.sqrt(dmg/170))}れんしゃ${bar(Math.log(6/t.rate[0])/Math.log(6/.18))}とどく${rng>500?(k==='master'?'<span>がめん ぜんぶ！</span>':'<span>せんろ ぜんぶ！</span>'):bar((rng-50)/140)}</div>
  <p>${o?t.info+'・おく コスト '+t.cost:'ガチャで でるかも…？'}</p><button class="btn ${o&&!inD?'go':''}" id="bDeckT"${o?'':' disabled'}>${o?(inD?'へんせいから はずす':'つれていく'):'まだ もっていない'}</button>`;
  drawIcon(d.querySelector('canvas'),k,!o);
