@@ -3630,7 +3630,7 @@ S.dmamaIn=()=>{tone('dmA',73,70,2.6,'sawtooth',.05);tone('dmB',110,104,2.2,'tria
 
 /* ---------- entrance film (dmama_in.mp4) with the 全方位わるぐち storm, titles and a live score on top.
    Without the film it plays the key art (dmama_key.jpg) with camera moves; without either, a drawn backdrop. ---------- */
-const DVVID='dmama_in.mp4',DVIMG='dmama_key.jpg',DVQ={b:3.5,eye:4.3,w:6.5,s:9,T:12.4,end:15.4};let dvVU=null,dvIM=null,dvVS=0,dvIS=0;
+const DVVID='dmama_in.mp4',DVIMG='dmama_key.jpg',DVQ={b:3.4,eye:4.3,w:7.6,s:9.4,T:13.35,end:16.5};let dvVU=null,dvIM=null,dvVS=0,dvIS=0;
 function dvPrefetch(){const get=(u,min)=>fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&b.size>min?b:null);
  try{if(!dvVU&&dvVS!==1){dvVS=1;get(window.__dvvid||DVVID,2e5).then(b=>{if(b){dvVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));dvVS=3;}else dvVS=2;}).catch(()=>{dvVS=2;});}}catch(e){dvVS=2;}
  try{if(!dvIM&&dvIS!==1){dvIS=1;get(window.__dvimg||DVIMG,4e3).then(b=>{if(!b){dvIS=2;return;}const im=new Image();im.onload=()=>{dvIM=im;dvIS=3;};im.onerror=()=>{dvIS=2;};im.src=URL.createObjectURL(b);}).catch(()=>{dvIS=2;});}}catch(e){dvIS=2;}}
@@ -3643,7 +3643,7 @@ function dvSize(d){const w=Math.max(160,innerWidth),h=Math.max(160,innerHeight),
 function dvToStill(d){if(d.v){try{d.v.pause();d.v.removeAttribute('src');d.v.load();}catch(e){}d.v.remove();d.v=null;}dvVU=null;dvVS=2;d.wait=0;}
 function dvFrame(d,now){const dt=d.last?Math.min(.1,Math.max(0,now-d.last)):0;d.last=now;dvSize(d);let v=d.v;
  if(!d.ready){d.wait+=dt;
-  if(v){if(d.verr||d.wait>4){dvToStill(d);v=null;}else if(v.readyState>=3&&!v.paused&&v.currentTime>0){d.ready=true;d.vd=v.duration&&isFinite(v.duration)?v.duration:15;d.Q.end=Math.min(d.vd,DVQ.end-.3)+.3;try{dvAudio(d,v.currentTime+.06);}catch(er){console.warn('devil audio',er);}}else return;}
+  if(v){if(d.verr||d.wait>4){dvToStill(d);v=null;}else if(v.readyState>=3&&!v.paused&&v.currentTime>0){d.ready=true;d.vd=v.duration&&isFinite(v.duration)?v.duration:15;d.Q.end=Math.max(d.vd+.3,DVQ.end);try{dvAudio(d,v.currentTime+.06);}catch(er){console.warn('devil audio',er);}}else return;}
   if(!v){if(dvIS===1&&d.wait<1.5)return;d.ready=true;d.t=0;try{dvAudio(d,0);}catch(er){console.warn('devil audio',er);}}}
  if(v){if(v.ended||v.currentTime>=d.vd-.02){d.h=(d.h||0)+dt;d.t=d.vd+d.h;}else d.t=v.currentTime;}else d.t+=dt;
  d.real=(d.real||0)+dt;if(d.real>d.Q.end+10){drEnd();return;}
@@ -3673,7 +3673,7 @@ function dvOver(d){const c=d.ox,w=d.oc.width,h=d.oc.height,t=d.t,Q=d.Q,k=Math.mi
  flash(Q.b,.4,.35,'#000000');flash(Q.eye,.32,.5,'#ff2030');flash(Q.w,.55,.55,'#ffe8f0');flash(Q.T+.62,.45,.5,'#ff3050');
  const top=bar,vh=h-2*bar;dvBolt(c,w*.18,top,vh*.55,k,11,drCl(1-(t-Q.w)/.35,0,1)*(t>=Q.w?1:0));dvBolt(c,w*.84,top,vh*.48,k,23,drCl(1-(t-Q.w-.22)/.35,0,1)*(t>=Q.w+.22?1:0));
  /* the storm: 全方位わるぐち */
- const cx0=w/2,cy0=top+vh*.3;
+ const cx0=w/2,cy0=top+vh*.25;
  if(t>Q.s-.1){const st=drSm(Q.s-.1,Q.s+.25,t)*(1-drSm(Q.end-.6,Q.end,t));
   c.save();c.globalAlpha=fo*st;const vg=c.createRadialGradient(cx0,cy0,Math.min(w,h)*.25,cx0,cy0,Math.hypot(w,h)*.6);vg.addColorStop(0,'rgba(120,0,40,0)');vg.addColorStop(1,'rgba(120,0,60,.55)');c.fillStyle=vg;c.fillRect(0,0,w,h);
   c.globalAlpha=fo*st*.3;c.fillStyle='#ffffff';const fr=Math.floor(t*14);for(let i=0;i<40;i++){const an=i/40*PI*2+Math.sin(i*12.9+fr)*.05,r0=(130+((i*37+fr*13)%90))*k,r1=Math.hypot(w,h);
@@ -4060,6 +4060,6 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 })();
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
+<script>if('serviceWorker' in navigator){var swH=!!navigator.serviceWorker.controller,swT=Date.now();navigator.serviceWorker.addEventListener('controllerchange',function(){var l=0;try{l=+sessionStorage.getItem('swr')||0;}catch(e){}if(swH&&Date.now()-swT<12000&&Date.now()-l>60000){try{sessionStorage.setItem('swr',String(Date.now()));}catch(e){}location.reload();}});addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(g){document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')g.update().catch(function(){});});}).catch(function(){});});}</script>
 </body>
 </html>
