@@ -3272,9 +3272,9 @@ function drAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q||DRQ3,t0=ac.c
  choir(at(f),Math.max(2.6,Q.end-f),[50,57,62,63],.2);rin(at(Q.T+.05),392,.11);shaku(at(f+1.4),[[0,74,1.2],[1.2,75,.4],[1.6,74,.9]],.09);koto(at(f+2.2),38,.24);}
 function drAudioStop(d,f){const a=d.au;if(!a||!AC)return;d.au=null;const g=a.out.gain,n=AC.currentTime;try{g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(0,n+f);}catch(e){}setTimeout(()=>{try{a.out.disconnect();}catch(e){}},f*1000+250);}
 
-/* ---------- film mode: the pre-rendered cinematic (neko_in.mp4) with the live score and titles on top.
+/* ---------- film mode: the pre-rendered cinematic (neko_in2.mp4) with the live score and titles on top.
    The film is fetched whole into memory when the secret stage starts; without it the realtime 3D cut plays. ---------- */
-const DRVID='neko_in.mp4',DRQV={b:3.83,eye:4.3,c:7.2,e:null,l:8.125,f:9.9,T:10.6,end:15};let drVU=null,drVS=0;
+const DRVID='neko_in2.mp4',DRQV={b:3.79,eye:4.6,c:6.9,e:null,l:8.67,f:10.1,T:10.9,end:15.6};let drVU=null,drVS=0;
 function drPrefetch(){if(drVU||drVS===1)return;drVS=1;try{fetch(window.__drvid||DRVID).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size>2e5)drVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));else drVS=2;}).catch(()=>{drVS=2;});}catch(e){drVS=2;}}
 function drVStart(){const d={vid:1,t:0,last:0,ready:false,wait:0,texs:[],cams:{},Q:Object.assign({},DRQV)},wrap=document.createElement('div'),v=document.createElement('video'),oc=document.createElement('canvas');wrap.className='drama';
  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.addEventListener('error',()=>{d.verr=1;});v.src=drVU;
