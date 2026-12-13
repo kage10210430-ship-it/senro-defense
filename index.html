@@ -2198,7 +2198,7 @@ const TW={
 const ALLK=Object.keys(TW),STARTER=['sword','shotgun','magnum','hammer','butter'];
 let ORDER=STARTER.slice();
 const ts=(tw,p)=>TW[tw.k][p][tw.lv-1];
-const maxPl=k=>TW[k]&&(TW[k].rar==='UR'||TW[k].rar==='LR'||TW[k].rar==='EX')?10:5;
+const maxPl=k=>k==='train'?15:TW[k]&&(TW[k].rar==='UR'||TW[k].rar==='LR'||TW[k].rar==='EX')?10:5;
 const plTxt=k=>{const p=save.own[k]||0;return p>=maxPl(k)?'MAX':'+'+p;};
 const dmgOf=tw=>ts(tw,'dmg')*(1+.1*(tw.pl||0));
 const upCost=(k,lv)=>Math.round(TW[k].cost*(lv===1?.75:1.25)/5)*5;
@@ -3527,7 +3527,6 @@ function drAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q||DRQ3,t0=ac.c
  const rv=ac.createConvolver(),len=ac.sampleRate*2.8|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const o=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp=lp*.55+(Math.random()*2-1)*.45;o[i]=lp*Math.pow(1-i/len,3);}}rv.buffer=ir;const rg=ac.createGain();rg.gain.value=.6;rv.connect(rg);rg.connect(out);
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  const bus=(dry,wet)=>{const g=ac.createGain();g.gain.value=dry;g.connect(out);const s=ac.createGain();s.gain.value=wet;g.connect(s);s.connect(rv);return g;},MU=bus(1,.55),FX=bus(1,.3),BL=bus(.8,.95);
- if(d.vid){const VB=bus(1.05,.16);voxStart(d,'neko',t0,VB,()=>voxDuck(MU,VOXC.neko,t0,.55));}
  const env=(g,t,a,v,dc)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0004,t+a+dc);};
  const osc=(ty,f,t,dst,v,a,dc)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);env(g,t,a,v,dc);o.connect(g);g.connect(dst);o.start(t);o.stop(t+a+dc+.05);return o;};
  const noise=(t,dur,dst,ft,f0,f1,q,v,a)=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const f=ac.createBiquadFilter();f.type=ft;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t,Math.random()*1.5);s.stop(t+dur+.05);};
@@ -3566,7 +3565,7 @@ function drAudioStop(d,f){const a=d.au;if(!a||!AC)return;d.au=null;const g=a.out
 /* ---------- film mode: the pre-rendered cinematic (neko_in2.mp4) with the live score and titles on top.
    The film is fetched whole into memory when the secret stage starts; without it the realtime 3D cut plays. ---------- */
 /* boss voice tracks: one file per film, aligned to the film timeline (t=0 = film start) */
-const VOXU={neko:'neko_vo2.mp3',dmama:'dmama_vo2.mp3'},VOXB={},VOXC={neko:[[1.2,2.61],[4.75,6.47],[6.7,9.13],[11.0,12.38]],dmama:[[0.85,1.87],[4.1,5.37],[6.8,8.73],[8.85,10.1],[10.2,12.15],[12.25,14.8],[14.85,16.51]]};
+const VOXU={},VOXB={},VOXC={neko:[[1.2,2.61],[4.75,6.47],[6.7,9.13],[11.0,12.38]],dmama:[[0.85,1.87],[4.1,5.37],[6.8,8.73],[8.85,10.1],[10.2,12.15],[12.25,14.8],[14.85,16.51]]};
 function voxPrefetch(k){const u=VOXU[k];if(!u||(VOXB[k]&&!VOXB[k].err))return;const o=VOXB[k]={};try{o.p=fetch((window.__vox&&window.__vox[k])||u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{if(ab&&ab.byteLength>2e3){o.ab=ab;if(AC&&!save.mute)voxDec(k);}else o.err=1;}).catch(()=>{o.err=1;});}catch(e){o.err=1;}}
 function voxDec(k){const o=VOXB[k];if(!o||o.err||!AC)return null;if(o.buf)return Promise.resolve(o.buf);
  if(!o.dp)o.dp=Promise.resolve(o.p).then(()=>o.ab?new Promise((ok,ng)=>{try{const r=AC.decodeAudioData(o.ab.slice(0),ok,ng);if(r&&r.then)r.then(ok,ng);}catch(e){ng(e);}}):null).then(b=>{if(b){o.buf=b;o.ab=null;}else o.err=1;return b;},()=>{o.err=1;return null;});return o.dp;}
@@ -3574,7 +3573,7 @@ function voxStart(d,k,t0,dst,duck){const p=voxDec(k);if(!p)return;p.then(b=>{if(
  const s=ac.createBufferSource();s.buffer=b;s.connect(dst);s.start(Math.max(t0,n),off);d.au.vs=s;if(duck)try{duck();}catch(e){}});}
 function voxDuck(g,cues,t0,lo){const base=g.gain.value;cues.forEach(([a,b])=>{g.gain.setTargetAtTime(lo,t0+a-.08,.05);g.gain.setTargetAtTime(base,t0+b,.3);});}
 const DRVID='neko_in2.mp4',DRQV={b:3.79,eye:4.6,c:6.9,e:null,l:8.67,f:10.1,T:10.9,end:15.6};let drVU=null,drVS=0;
-function drPrefetch(){voxPrefetch('neko');if(drVU||drVS===1)return;drVS=1;try{fetch(window.__drvid||DRVID).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size>2e5)drVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));else drVS=2;}).catch(()=>{drVS=2;});}catch(e){drVS=2;}}
+function drPrefetch(){if(drVU||drVS===1)return;drVS=1;try{fetch(window.__drvid||DRVID).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size>2e5)drVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));else drVS=2;}).catch(()=>{drVS=2;});}catch(e){drVS=2;}}
 function drVStart(){const d={vid:1,t:0,last:0,ready:false,wait:0,texs:[],cams:{},Q:Object.assign({},DRQV)},wrap=document.createElement('div'),v=document.createElement('video'),oc=document.createElement('canvas');wrap.className='drama';
  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.addEventListener('error',()=>{d.verr=1;});v.src=drVU;
  wrap.append(v,oc);Object.assign(d,{wrap,v,oc,ox:oc.getContext('2d')});drWire(wrap);document.body.appendChild(wrap);requestAnimationFrame(()=>{wrap.style.opacity='1';});
@@ -3687,7 +3686,7 @@ S.dmamaIn=()=>{tone('dmA',73,70,2.6,'sawtooth',.05);tone('dmB',110,104,2.2,'tria
 /* ---------- entrance film (dmama_in.mp4) with the 全方位わるぐち storm, titles and a live score on top.
    Without the film it plays the key art (dmama_key.jpg) with camera moves; without either, a drawn backdrop. ---------- */
 const DVVID='dmama_in2.mp4',DVIMG='dmama_key2.jpg',DVQ={b:2.7,eye:4.05,w:7.3,s:9.2,T:13.8,end:16.9,hold:14.45};let dvVU=null,dvIM=null,dvVS=0,dvIS=0;
-function dvPrefetch(){voxPrefetch('dmama');const get=(u,min)=>fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&b.size>min?b:null);
+function dvPrefetch(){const get=(u,min)=>fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&b.size>min?b:null);
  try{if(!dvVU&&dvVS!==1){dvVS=1;get(window.__dvvid||DVVID,2e5).then(b=>{if(b){dvVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));dvVS=3;}else dvVS=2;}).catch(()=>{dvVS=2;});}}catch(e){dvVS=2;}
  try{if(!dvIM&&dvIS!==1){dvIS=1;get(window.__dvimg||DVIMG,4e3).then(b=>{if(!b){dvIS=2;return;}const im=new Image();im.onload=()=>{dvIM=im;dvIS=3;};im.onerror=()=>{dvIS=2;};im.src=URL.createObjectURL(b);}).catch(()=>{dvIS=2;});}}catch(e){dvIS=2;}}
 function dvStart(){const d={dv:1,t:0,last:0,ready:false,wait:0,texs:[],cams:{},Q:Object.assign({},DVQ)},wrap=document.createElement('div'),bg=document.createElement('canvas'),oc=document.createElement('canvas');wrap.className='drama';wrap.append(bg);let v=null;
@@ -3760,7 +3759,6 @@ function dvAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,t0=ac.current
  const rv=ac.createConvolver(),len=ac.sampleRate*2.6|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const o=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp=lp*.6+(Math.random()*2-1)*.4;o[i]=lp*Math.pow(1-i/len,3);}}rv.buffer=ir;const rg=ac.createGain();rg.gain.value=.55;rv.connect(rg);rg.connect(out);
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  const bus=(dry,wet)=>{const g=ac.createGain();g.gain.value=dry;g.connect(out);const s=ac.createGain();s.gain.value=wet;g.connect(s);s.connect(rv);return g;},MU=bus(1,.5),FX=bus(1,.3),VO=bus(.9,.35);
- const VB=bus(1.05,.14);voxStart(d,'dmama',t0,VB,()=>{voxDuck(MU,VOXC.dmama,t0,.5);voxDuck(VO,VOXC.dmama,t0,.35);});
  const env=(g,t,a,v,dc)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0004,t+a+dc);};
  const noise=(t,dur,dst,ft,f0,f1,q,v,a)=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const f=ac.createBiquadFilter();f.type=ft;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(t,Math.random()*1.5);s.stop(t+dur+.05);};
  const sweep=(t,f0,f1,dur,v,ty)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,.008,v,dur);o.connect(g);g.connect(FX);o.start(t);o.stop(t+dur+.1);};
@@ -4164,7 +4162,7 @@ function pull(n){const cost=n===10?G10:G1;if(GA.on)return;if(save.yen<cost){toas
 function finishGacha(){GA.on=false;const out=GA.res,g=$('#gGrid');g.className='rgrid'+(out.length===1?' one':'');
  g.innerHTML=out.map((o,i)=>{const w=TW[o.k];return `<div class="rc r-${w.rar}" style="animation-delay:${i*.07}s"><i class="rb ${w.rar}">${w.rar}</i><canvas width="120" height="120"></canvas>${nmB(out.length===1?(w.long||w.name):w.name)}<span class="nw ${o.t==='plus'?'p':o.t==='yen'?'y':''}">${o.t==='new'?'NEW!':o.t==='plus'?(o.pl>=maxPl(o.k)?(out.length===1?'MAX！ パワーアップ！':'MAX！'):(out.length===1?'+'+o.pl+' パワーアップ！':'+'+o.pl+' UP')):'+'+o.y+'えん'}</span></div>`;}).join('');
  g.querySelectorAll('canvas').forEach((c,i)=>{try{drawIcon(c,out[i].k);}catch(e){}});
- $('#gNote').textContent=out.some(o=>o.t==='new')?'あたらしい ぶきは「ぶき へんせい」で つれていけるよ！':'おなじ ぶきが でると +1 で つよくなる（R・SRは +5、UR いじょうは +10 まで）';
+ $('#gNote').textContent=out.some(o=>o.t==='new')?'あたらしい ぶきは「ぶき へんせい」で つれていけるよ！':'おなじ ぶきが でると +1 で つよくなる（R・SRは +5、UR いじょうは +10、ほくりくしんかんせんは +15 まで）';
  $('#gStage').hidden=true;$('#gRes').hidden=false;gSync();const big=!!GPRE[GA.best],now=performance.now()/1000;if(big)startConf(GA.best==='LR',now);else stopConf();
  if(big&&GA.f3)S.urHit();else if(GA.best==='LR'){gFlash('fr');S.legend();}else if(GA.best!=='R')S.rare();else S.open();$('#gRes').classList.toggle('lr',GA.best==='LR');$('#gRes').classList.toggle('ur',GA.best==='UR');fitOv();}
 /* gacha show: R/SR normal, UR gorgeous, LR super gorgeous */
