@@ -2131,7 +2131,7 @@ const BGM_VOL=.6;
 function bgmWantKey(){if(!G)return null;const t=AC.currentTime;
  if(G.demo){BGM.endAt=0;return'title';}
  if(G.mode!=='play'){if(!BGM.endAt)BGM.endAt=t;return t-BGM.endAt>3.2?'title':null;}
- BGM.endAt=0;if(G.bi)return null;if(G.enemies.some(e=>EN[e.k]&&EN[e.k].boss))BGM.bossT=t;return t-BGM.bossT<4?(HQM.has(G.si)?'hq'+G.si:'boss'):'st'+G.si;}
+ BGM.endAt=0;if(G.bi)return null;if(HQM.has(G.si))return'hq'+G.si;if(G.enemies.some(e=>EN[e.k]&&EN[e.k].boss))BGM.bossT=t;return t-BGM.bossT<4?'boss':'st'+G.si;}
 function bgmStart(key){const t=AC.currentTime;
  if(BGM.g){const g=BGM.g;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);}catch(e){}setTimeout(()=>{try{g.disconnect();}catch(e){}},1200);}
  if(BGM.hq){const b=BGM.hq.bus;[b.dry,b.wet].forEach(g=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);}catch(e){}});setTimeout(()=>{try{b.dry.disconnect();b.wet.disconnect();}catch(e){}},1200);BGM.hq=null;}
