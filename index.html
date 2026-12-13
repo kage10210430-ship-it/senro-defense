@@ -3840,9 +3840,10 @@ function nanoClump(s){const g=new TH.Group();g.add(P(mk(sph(6.5,1,.42,1,16,10),'
  for(let i=0;i<9;i++){const a=i*2.1,r=i?3+(i%3)*1.5:0,b=rtBunch(.9+(i%3)*.12);P(b,Math.cos(a)*r,1,Math.sin(a)*r,0,a,0);g.add(b);}if(s)g.scale.setScalar(s);return g;}
 Object.assign(DECO2,{nano:()=>nanoClump(1.15)});
 
-/* ---------- entrance film (ritsu_in.mp4): beat-cut video, a live 128 BPM score, flower bursts and titles synced to the beat.
+/* ---------- entrance film (ritsu_in3.mp4): one flowing take (the only switch hides behind the stomp), a live score
+   whose beat grid is fitted to the film (the transformation lands on b12, the stomp on b25, the bouquet on b48).
    Without the film it plays the key art (ritsu_key.jpg) with zoom punches on the beat; without either, a drawn backdrop. ---------- */
-const RTVID='ritsu_in2.mp4',RTIMG='ritsu_key2.jpg',RTQ={bpm:128,b0:0,cuts:[7,9,10,11,12,13,14,15,16,17,19,21,22,23,24,25],big:[7,15,25],T:27,nb:33,hold:14.4,end:17.4};let rtVU=null,rtIM=null,rtVS=0,rtIS=0;
+const RTVID='ritsu_in3.mp4',RTIMG='ritsu_key2.jpg',RTQ={bpm:131.757,b0:.2554,cuts:[],big:[12,25,48],S:25,T:49,nb:54,hold:22.62,end:26.75};let rtVU=null,rtIM=null,rtVS=0,rtIS=0;
 const rtBL=()=>60/RTQ.bpm,rtBt=b=>RTQ.b0+b*rtBL();
 function rtPrefetch(){const get=(u,min)=>fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&b.size>min?b:null);
  try{if(!rtVU&&rtVS!==1){rtVS=1;get(window.__rtvid||RTVID,2e5).then(b=>{if(b){rtVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));rtVS=3;}else rtVS=2;}).catch(()=>{rtVS=2;});}}catch(e){rtVS=2;}
@@ -3864,7 +3865,9 @@ function rtFrame(d,now){const dt=d.last?Math.min(.1,Math.max(0,now-d.last)):0;d.
 /* beat clock: index of the last beat, time since it, and whether it was a cut */
 function rtBeat(t){const bl=rtBL(),x=(t-RTQ.b0)/bl,i=Math.floor(x);return{i,u:(x-i)*bl,cut:RTQ.cuts.includes(i)};}
 /* how hard the frame punches in at time t: every beat a little, every cut and the title hits a lot */
-function rtPunch(t){if(t<RTQ.b0-.01)return 0;const B=rtBeat(t);if(B.i<0)return 0;const big=RTQ.big.includes(B.i)||B.i===RTQ.T||B.i===RTQ.T+1||B.i===RTQ.T+2;return (big?1:.42)*Math.exp(-B.u*(big?7:10));}
+function rtPunch(t){if(t<RTQ.b0-.01)return 0;const B=rtBeat(t);if(B.i<0)return 0;const big=RTQ.big.includes(B.i)||B.i===RTQ.T||B.i===RTQ.T+1||B.i===RTQ.T+2;return (big?1:B.i>RTQ.T?.42:.14)*Math.exp(-B.u*(big?7:10));}
+/* how much the film itself moves: only on the story beats (and with the title over the last frame), so the take keeps flowing */
+function rtVidP(t){if(t<RTQ.b0-.01)return 0;const B=rtBeat(t);if(B.i<0)return 0;const big=RTQ.big.includes(B.i)||(B.i>=RTQ.T&&B.i<=RTQ.T+2);return big?Math.exp(-B.u*7):B.i>RTQ.T?.42*Math.exp(-B.u*10):0;}
 function rtStill(d){const c=d.bx,w=d.bg.width,h=d.bg.height,t=d.t,Q=d.Q,im=rtIM,A=rtPunch(t);c.setTransform(1,0,0,1,0,0);c.fillStyle='#fffdf6';c.fillRect(0,0,w,h);
  const y0=d.bar*h,vh=h-2*y0,vw=Math.min(w,vh*9/16),x0=(w-vw)/2;c.save();c.beginPath();c.rect(x0,y0,vw,vh);c.clip();
  const B=Math.max(0,rtBeat(t).i),sh=Math.floor(B/2),F=[[.5,.62,1.05],[.42,.28,2.1],[.6,.3,1.9],[.5,.5,1.25],[.3,.2,2.6],[.5,.84,1.7],[.55,.25,2.3],[.5,.45,1.15]],f=F[sh%F.length],z=f[2]*(1+A*.08)+(t-rtBt(sh*2))*.04;
@@ -3878,7 +3881,8 @@ function rtNote(c,x,y,s,r,col){c.save();c.translate(x,y);c.rotate(r);c.fillStyle
 function rtOver(d){const c=d.ox,w=d.oc.width,h=d.oc.height,t=d.t,Q=d.Q,k=Math.min(w,h*.62)/412,bar=d.bar*h,fo=d.skip?1-drCl(d.sk/.45,0,1):1,A=rtPunch(t),B=rtBeat(t);
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.globalAlpha=fo;c.textAlign='center';c.textBaseline='middle';
  const bl=rtBL(),sw=B.i>=0&&B.i%2?1:-1,rot=A*.012*sw;
- if(d.v)d.v.style.transform=A>.01?'scale('+(1+A*.06).toFixed(3)+') rotate('+rot.toFixed(4)+'rad)':'';
+ {const Av=rtVidP(t),us=t-rtBt(Q.S),sk=us>=0&&us<.45?Math.exp(-us*8):0,sx=sk*Math.sin(us*70)*9*k,sy=sk*Math.cos(us*53)*7*k;
+  if(d.v)d.v.style.transform=Av>.01||sk>.01?'translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px) scale('+(1+Av*.06).toFixed(3)+') rotate('+(Av*.012*sw).toFixed(4)+'rad)':'';}
  const top=bar,vh=h-2*bar,cx=w/2,cy=top+vh*.45,R1=Math.hypot(w,h)*.55;
  /* cut flash + flower bursts on every cut */
  if(B.i>=0&&Q.big.includes(B.i)&&B.u<.18){c.save();c.globalAlpha=fo*.28*(1-B.u/.18);c.fillStyle='#fffbe6';c.fillRect(0,0,w,h);c.restore();}
@@ -3891,9 +3895,9 @@ function rtOver(d){const c=d.ox,w=d.oc.width,h=d.oc.height,t=d.t,Q=d.Q,k=Math.mi
  /* captions */
  const cyc=bar>34*k?h-bar/2:h-26*k;
  const cap=(s,a,b2)=>{const al=drSm(a,a+.3,t)*(1-drSm(b2-.3,b2,t));if(al<=0)return;c.save();c.globalAlpha=al*fo;c.font='800 '+(15*k)+'px '+FONT;c.lineJoin='round';c.lineWidth=4*k;c.strokeStyle='rgba(120,60,0,.75)';c.strokeText(s,w/2,cyc);c.fillStyle='#fffbe8';c.fillText(s,w/2,cyc);c.restore();};
- cap('デビルママを たおした、その さきで…',rtBt(0)+.2,rtBt(7)-.05);cap('しんかんせんが だいすきな おとこのこが まっていた',rtBt(9)+.1,rtBt(16)-.05);cap('いちばん さいごの、いちばん たのしい たたかい！',rtBt(21)+.1,rtBt(Q.T)-.05);
+ cap('デビルママを たおした、その さきで…',rtBt(0)+.2,rtBt(11.5));cap('しんかんせんが だいすきな おとこのこが まっていた',rtBt(13)+.1,rtBt(24.6));cap('いちばん さいごの、いちばん たのしい たたかい！',rtBt(34)+.1,rtBt(47.5));
  /* a speech bubble that bounces on the beat */
- {const b0=rtBt(17),b1=rtBt(19);if(t>b0&&t<b1+.25){const u=t-b0,pop=u<.12?drEo(u/.12)*1.25:1.25-.25*drCl((u-.12)/.15,0,1),out=1-drSm(b1,b1+.25,t),s=19*k*pop*(1+A*.08),x=w*.5,y=top+vh*.17;
+ {const b0=rtBt(29),b1=rtBt(32.5);if(t>b0&&t<b1+.25){const u=t-b0,pop=u<.12?drEo(u/.12)*1.25:1.25-.25*drCl((u-.12)/.15,0,1),out=1-drSm(b1,b1+.25,t),s=19*k*pop*(1+A*.08),x=w*.5,y=top+vh*.17;
   c.save();c.globalAlpha=fo*out;c.translate(x,y);c.rotate(-.05+A*.03*sw);c.font='900 '+s+'px '+FONT;const tw=c.measureText('いっしょに あそぼ！').width,rx=tw/2+s*.8,ry=s*1.2;
   c.fillStyle='#ffffff';c.strokeStyle='#ff9a1a';c.lineWidth=3.2*k;c.beginPath();c.ellipse(0,0,rx,ry,0,0,PI*2);c.moveTo(-rx*.2,ry*.9);c.lineTo(-rx*.38,ry*1.55);c.lineTo(-rx*.02,ry*.98);c.fill();c.stroke();
   c.fillStyle='#ff6a1a';c.fillText('いっしょに あそぼ！',0,s*.04);c.restore();}}
@@ -3911,8 +3915,8 @@ function rtOver(d){const c=d.ox,w=d.oc.width,h=d.oc.height,t=d.t,Q=d.Q,k=Math.mi
    c.fillStyle='#ffffff';c.font='900 '+(s3*.58)+'px '+FONT;c.fillText('6',0,-s3*.1);c.font='900 '+(s3*.26)+'px '+FONT;c.fillText('さい',0,s3*.3);c.restore();}}
  c.globalAlpha=1;}
 
-/* ---------- score: an original 128 BPM toy-box dance tune (G major). Kick, bouncy bass, plucks, a bell hook and
-   train whistles — no hi-hats or bright noise ticks. The film is cut to this beat grid. ---------- */
+/* ---------- score: an original ~132 BPM toy-box dance tune (G major). Kick, bouncy bass, plucks, a bell hook and
+   train whistles — no hi-hats or bright noise ticks. The beat grid is fitted to the film. ---------- */
 function rtAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,bl=rtBL(),t0=ac.currentTime+.06-(off||0),at=x=>t0+x,bt=b=>t0+rtBt(b),out=ac.createGain(),cmp=ac.createDynamicsCompressor();out.gain.value=.85;out.connect(cmp);cmp.connect(ac.destination);d.au={out};
  const rv=ac.createConvolver(),len=ac.sampleRate*1.6|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const o=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp=lp*.55+(Math.random()*2-1)*.45;o[i]=lp*Math.pow(1-i/len,3.2);}}rv.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;rv.connect(rg);rg.connect(out);
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -3941,44 +3945,58 @@ function rtAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,bl=rtBL(),t0=
   o.frequency.setValueAtTime(drMidi(m)*.94,t);o.frequency.linearRampToValueAtTime(drMidi(m),t+.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.setValueAtTime(v,t+dur-.08);g.gain.linearRampToValueAtTime(0,t+dur);g.connect(FX);});
  const sparkle=t=>[0,4,7,12].forEach((n,i)=>bell(t+i*.045,79+n,.18,.035));
  const boing=(t,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(660,t+.12);o.frequency.exponentialRampToValueAtTime(330,t+.28);env(g,t,.006,v,.3);o.connect(g);g.connect(FX);o.start(t);o.stop(t+.4);};
- /* harmony: intro on G, then from the drop (b5) one chord per bar: G D Em C | D(build) | G G */
- const CHS=[[55,59,62],[50,54,57],[52,55,59],[48,52,55],[50,54,57],[55,59,62],[55,59,62]],RTS=[43,38,40,36,38,43,43];
- const T=Q.T,NB=Q.nb,D0=7,bi=b=>b<D0?0:Math.min(6,Math.floor((b-D0)/4)),chd=b=>b<D0?CHS[0]:CHS[bi(b)],rt=b=>b<D0?43:RTS[bi(b)];
- pump(MU,D0,NB,.35);pump(BS,D0,NB,.25);
- /* drums: soft pulse in the pajama intro, full groove from the drop, a build into the title */
- for(let b=0;b<D0;b++)kick(bt(b),.26+b*.05);
- for(let b=D0;b<NB;b++)kick(bt(b),b===D0||b===T?.75:.62);
- for(let b=D0;b<T-4;b++)if(b%2===0)snare(bt(b),.13);
- for(let b=T;b<NB;b++)if(b%2===0)snare(bt(b),.14);
- for(let i=0;i<6;i++)snare(bt(5.5)+i*bl/4,.03+i*.014);
- for(let i=0;i<8;i++)snare(bt(T-4)+i*bl/2,.05+i*.012);for(let i=0;i<8;i++)snare(bt(T-2)+i*bl/4,.08+i*.01);[0,1,2,3].forEach(i=>tom(bt(T-1)+i*bl/4,180-i*25,.32));
- /* bass: bouncing off-beat octaves after the drop, straight quarters in the build */
- for(let b=D0;b<NB;b++){const r=rt(b);if(b>=T-4&&b<T){bass(bt(b),r,bl*.9,.12);continue;}bass(bt(b)+bl/2,r+12,bl*.45,.14);if(b%2===0)bass(bt(b),r,bl*.4,.1);}
+ /* harmony: one chord per bar from the drop (b12): G D Em C | stomp break | G D Em C | D (build) | G G */
+ const D0=12,S=Q.S,R=28,B1=44,V=48,T=Q.T,NB=Q.nb,BAR=[0,1,2,3,0,1,2,3,4,0,0],CHS=[[55,59,62],[50,54,57],[52,55,59],[48,52,55],[50,54,57]],RTS=[43,38,40,36,38],
+  bi=b=>BAR[Math.max(0,Math.min(BAR.length-1,Math.floor((b-D0)/4)))],chd=b=>b<D0?CHS[0]:CHS[bi(b)],rt=b=>b<D0?43:RTS[bi(b)],brk=b=>b>=S&&b<R,bld=b=>b>=B1&&b<V;
+ pump(MU,D0,S,.35);pump(MU,R,NB,.35);pump(BS,D0,S,.25);pump(BS,R,NB,.25);
+ /* drums: soft pulse while he wakes up, full groove from the transformation, silence after the stomp, back in when he stands */
+ for(let b=0;b<D0;b++)kick(bt(b),.22+b*.035);
+ for(let b=D0;b<=S;b++)kick(bt(b),b===D0?.75:b===S?.85:.6);
+ for(let b=R;b<NB;b++)kick(bt(b),b===R||b===V?.75:b<36?.5:.6);
+ for(let b=D0;b<S;b++)if(b%2)snare(bt(b),.13);
+ for(let b=R;b<B1;b++)if(b%2)snare(bt(b),b<36?.1:.13);
+ for(let b=V;b<NB;b++)if(b%2)snare(bt(b),.14);
+ for(let i=0;i<6;i++)snare(bt(10.5)+i*bl/4,.03+i*.014);
+ for(let i=0;i<4;i++)snare(bt(24)+i*bl/4,.06+i*.02);
+ for(let i=0;i<4;i++)snare(bt(27)+i*bl/4,.04+i*.02);
+ for(let i=0;i<4;i++)snare(bt(B1)+i*bl/2,.05+i*.012);for(let i=0;i<8;i++)snare(bt(B1+2)+i*bl/4,.08+i*.01);[0,1,2,3].forEach(i=>tom(bt(V-1)+i*bl/4,180-i*25,.32));
+ /* bass: bouncing off-beat octaves, straight quarters in the build */
+ for(let b=D0;b<NB;b++){if(brk(b))continue;const r=rt(b);if(bld(b)){bass(bt(b),r,bl*.9,.12);continue;}bass(bt(b)+bl/2,r+12,bl*.45,.14);if(b%2===0)bass(bt(b),r,bl*.4,.1);}
  /* chords: filtered plucks open up through the intro */
- for(let b=0;b<NB;b++){const ch=chd(b).map(m=>m+12);if(b<D0)pluck(bt(b)+bl/2,ch,.045+b*.006,800+b*260);else if(b<T-4||b>=T)pluck(bt(b)+bl/2,ch,.07);}
- pad(bt(0),bl*D0,[55,59,62,67],.012);for(let br=1;br<4;br++)pad(bt(D0+br*4),bl*4,CHS[br],.016);pad(bt(T),bl*(NB-T)+1.6,[55,59,62,67],.02);
+ for(let b=0;b<NB;b++){const ch=chd(b).map(m=>m+12);if(b<D0)pluck(bt(b)+bl/2,ch,.04+b*.004,700+b*190);else if(!brk(b)&&!bld(b))pluck(bt(b)+bl/2,ch,b>=R&&b<36?.055:.07);}
+ pad(bt(0),bl*D0,[55,59,62,67],.012);pad(bt(D0+4),bl*4,CHS[1],.016);pad(bt(D0+8),bl*4,CHS[2],.016);pad(bt(24),bl,CHS[3],.016);pad(bt(S)+.05,bl*(R-S),[43,50,55],.01);
+ for(let b=R;b<B1;b+=4)pad(bt(b),bl*4,CHS[bi(b)],.014);pad(bt(V),bl*(NB-V)+1.6,[55,59,62,67],.02);
  /* the hook (bell + soft square) */
  const MEL=[
-  [7,'G5',1],[8,'B5',1],[9,'D6',1],[10,'B5',1],[11,'A5',2],[13,'F#5',1],[14,'A5',1],[15,'B5',1],[16,'G5',1],[17,'E5',1],[18,'G5',1],[19,'E5',2],[21,'C6',1],[22,'E6',1],
-  [23,'G5',.5],[23.5,'A5',.5],[24,'B5',.5],[24.5,'C6',.5],[25,'D6',.5],[25.5,'E6',.5],[26,'F#6',.5],[26.5,'A6',.5],
-  [27,'G6',1.5],[28.5,'D6',.5],[29,'B5',1],[30,'D6',.5],[30.5,'F#6',.5],[31,'G6',2]];
+  [12,'G5',1],[13,'B5',1],[14,'D6',1],[15,'B5',1],[16,'A5',2],[18,'F#5',1],[19,'A5',1],[20,'B5',1],[21,'G5',1],[22,'E5',1],[23,'G5',.5],[23.5,'A5',.5],[24,'B5',.5],[24.5,'C6',.5],
+  [28,'G5',1],[29,'B5',1],[30,'D6',1],[31,'B5',1],[32,'A5',2],[34,'F#5',1],[35,'A5',1],[36,'B5',1],[37,'G5',1],[38,'E5',1],[39,'G5',1],[40,'E5',2],[42,'C6',1],[43,'E6',1],
+  [44,'G5',.5],[44.5,'A5',.5],[45,'B5',.5],[45.5,'C6',.5],[46,'D6',.5],[46.5,'E6',.5],[47,'F#6',.5],[47.5,'A6',.5],
+  [48,'G6',1.5],[49.5,'D6',.5],[50,'B5',1],[51,'D6',.5],[51.5,'F#6',.5],[52,'G6',2]];
  const n2m=s=>{const m=/^([A-G])(#?)(\d)$/.exec(s);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);};
  MEL.forEach(([b,n,l])=>bell(bt(b),n2m(n),l*bl*.92,.075));
- /* sleepy music-box motif in the pajama intro */
- [[0,'B5'],[.5,'D6'],[1,'G5'],[2,'A5'],[2.5,'B5'],[3,'D6'],[4,'G6']].forEach(([b,n])=>bell(bt(b),n2m(n),bl*.45,.04));
- /* film sync */
+ /* sleepy music-box motif while he rubs his eyes */
+ [[0,'B5'],[.5,'D6'],[1,'G5'],[2,'A5'],[2.5,'B5'],[3,'D6'],[4,'G6'],[5,'E6'],[5.5,'D6'],[6,'B5'],[6.5,'D6']].forEach(([b,n])=>bell(bt(b),n2m(n),bl*.45,.04));
+ /* film sync: every move of the take has its sound */
  const slide=(t,dur,f0,f1,v)=>{const g=ac.createGain(),o=osc('triangle',f0,t,t+dur+.05,g);o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,.01,v,dur);g.connect(FX);};
  const clack=(t,v)=>{noise(t,.05,FX,'bandpass',2600,1800,3,v,.002);tom(t,420,v*.8);};
- Q.cuts.forEach(ci=>{if(ci>D0&&ci<T)whoosh(bt(ci),.03);});
- slide(bt(2.5),.2,330,560,.05);
- whoosh(bt(4),.08);slide(bt(4),bl*1.4,260,1400,.06);riser(bt(4),bl*3,.05);
- [0,1,2,3,4,5,6,7].forEach(i=>{bell(bt(5.5)+i*bl/5.4,91-i*2,.12,.03);if(i%2)clack(bt(5.5)+i*bl/5.4+.03,.07);});
+ slide(bt(3.4),.25,330,620,.05);boing(bt(4),.07);
+ whoosh(bt(5),.07);slide(bt(5),bl*2,260,1300,.05);
+ for(let i=0;i<10;i++){bell(bt(7)+i*bl/4.5,93-i*2,.12,.03);if(i%2)clack(bt(7)+i*bl/4.5+.03,.07);}
+ riser(bt(9.5),bl*2.5,.06);whoosh(bt(10.6),.05);whoosh(bt(11.4),.06);
  boom(bt(D0),.45);sparkle(bt(D0));whistle(bt(D0)+.03,bl*1.3,.035);
- boing(bt(10),.08);whoosh(bt(11)+.05,.05);
- tom(bt(13)+.02,110,.32);boom(bt(14.88),.3);tom(bt(14.88)+.01,90,.5);kick(bt(14.88),.5);
- sparkle(bt(15.5));boing(bt(17),.05);whoosh(bt(19.5),.05);clack(bt(20.5),.12);sparkle(bt(22.1));
- slide(bt(23),bl*.9,300,1600,.06);boing(bt(24),.09);whistle(bt(25)+.02,bl*1.6,.04);sparkle(bt(25));
- riser(bt(T-4),bl*4,.06);boom(bt(T),.7);whistle(bt(T)+.02,bl*1.4,.035);boing(bt(T+1),.07);boing(bt(T+2),.06);
+ whoosh(bt(13)+.05,.05);boing(bt(14),.07);
+ whoosh(at(7.9)+.06,.08);slide(bt(17.6),.25,400,900,.04);
+ whoosh(bt(19)+.1,.06);sparkle(bt(21));slide(bt(22),bl*.9,300,1600,.06);boing(bt(23),.09);whistle(bt(23)+.02,bl*1.3,.04);riser(bt(23),bl*2,.05);
+ boom(bt(S),.8);tom(bt(S)+.01,80,.6);bass(bt(S),31,bl*1.8,.15);
+ bell(bt(26),n2m('G6'),bl*.4,.03);bell(bt(26.5),n2m('D6'),bl*.4,.025);
+ whoosh(bt(27.1),.07);slide(bt(26.9),bl*.9,260,900,.05);
+ sparkle(bt(R));whistle(bt(R)+.03,bl*1.2,.03);
+ slide(bt(29),bl*1.1,250,620,.04);bell(bt(31),n2m('E7'),.1,.03);bell(bt(31.5),n2m('G7'),.1,.03);
+ [33,33.5,34,34.5].forEach((b,i)=>tom(bt(b),150+i*12,.12));
+ slide(bt(35.6),bl*.8,300,1100,.05);tom(bt(36.5),320,.16);
+ whoosh(bt(38)+.05,.06);whoosh(bt(39),.05);boing(bt(41.5),.06);sparkle(bt(42));
+ riser(bt(B1),bl*4,.06);slide(bt(B1),bl*1.4,260,1200,.05);boing(bt(45.5),.09);whoosh(bt(47.3),.08);
+ boom(bt(V),.7);sparkle(bt(V));whistle(bt(V)+.02,bl*1.4,.035);boing(bt(T+1),.07);boing(bt(T+2),.06);
  boom(bt(NB),.55);pluck(bt(NB),[55,59,62,67,71],.09,3000);bass(bt(NB),43,1.4,.16);kick(bt(NB),.7);}
 
 /* ---------- KO sound + fallback entrance sting ---------- */
