@@ -3547,7 +3547,7 @@ function drAudioStop(d,f){const a=d.au;if(!a||!AC)return;d.au=null;const g=a.out
 /* ---------- film mode: the pre-rendered cinematic (neko_in2.mp4) with the live score and titles on top.
    The film is fetched whole into memory when the secret stage starts; without it the realtime 3D cut plays. ---------- */
 /* boss voice tracks: one file per film, aligned to the film timeline (t=0 = film start) */
-const VOXU={neko:'neko_vo1.mp3',dmama:'dmama_vo1.mp3'},VOXB={},VOXC={neko:[[1.35,1.95],[4.75,6.33],[6.95,9.02],[11.05,12.23]],dmama:[[0.85,1.62],[4.15,4.97],[7.0,9.4],[9.5,10.56],[10.7,12.46],[12.55,14.31],[14.35,16.18]]};
+const VOXU={neko:'neko_vo2.mp3',dmama:'dmama_vo2.mp3'},VOXB={},VOXC={neko:[[1.2,2.61],[4.75,6.47],[6.7,9.13],[11.0,12.38]],dmama:[[0.85,1.87],[4.1,5.37],[6.8,8.73],[8.85,10.1],[10.2,12.15],[12.25,14.8],[14.85,16.51]]};
 function voxPrefetch(k){const u=VOXU[k];if(!u||(VOXB[k]&&!VOXB[k].err))return;const o=VOXB[k]={};try{o.p=fetch((window.__vox&&window.__vox[k])||u).then(r=>r.ok?r.arrayBuffer():null).then(ab=>{if(ab&&ab.byteLength>2e3){o.ab=ab;if(AC&&!save.mute)voxDec(k);}else o.err=1;}).catch(()=>{o.err=1;});}catch(e){o.err=1;}}
 function voxDec(k){const o=VOXB[k];if(!o||o.err||!AC)return null;if(o.buf)return Promise.resolve(o.buf);
  if(!o.dp)o.dp=Promise.resolve(o.p).then(()=>o.ab?new Promise((ok,ng)=>{try{const r=AC.decodeAudioData(o.ab.slice(0),ok,ng);if(r&&r.then)r.then(ok,ng);}catch(e){ng(e);}}):null).then(b=>{if(b){o.buf=b;o.ab=null;}else o.err=1;return b;},()=>{o.err=1;return null;});return o.dp;}
@@ -3667,7 +3667,7 @@ S.dmamaIn=()=>{tone('dmA',73,70,2.6,'sawtooth',.05);tone('dmB',110,104,2.2,'tria
 
 /* ---------- entrance film (dmama_in.mp4) with the 全方位わるぐち storm, titles and a live score on top.
    Without the film it plays the key art (dmama_key.jpg) with camera moves; without either, a drawn backdrop. ---------- */
-const DVVID='dmama_in2.mp4',DVIMG='dmama_key2.jpg',DVQ={b:2.7,eye:4.05,w:7.3,s:9.2,T:13.8,end:16.5,hold:14.45};let dvVU=null,dvIM=null,dvVS=0,dvIS=0;
+const DVVID='dmama_in2.mp4',DVIMG='dmama_key2.jpg',DVQ={b:2.7,eye:4.05,w:7.3,s:9.2,T:13.8,end:16.9,hold:14.45};let dvVU=null,dvIM=null,dvVS=0,dvIS=0;
 function dvPrefetch(){voxPrefetch('dmama');const get=(u,min)=>fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&b.size>min?b:null);
  try{if(!dvVU&&dvVS!==1){dvVS=1;get(window.__dvvid||DVVID,2e5).then(b=>{if(b){dvVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));dvVS=3;}else dvVS=2;}).catch(()=>{dvVS=2;});}}catch(e){dvVS=2;}
  try{if(!dvIM&&dvIS!==1){dvIS=1;get(window.__dvimg||DVIMG,4e3).then(b=>{if(!b){dvIS=2;return;}const im=new Image();im.onload=()=>{dvIM=im;dvIS=3;};im.onerror=()=>{dvIS=2;};im.src=URL.createObjectURL(b);}).catch(()=>{dvIS=2;});}}catch(e){dvIS=2;}}
