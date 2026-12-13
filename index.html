@@ -344,6 +344,19 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 .drama canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .drama canvas+canvas,.drama video+canvas{pointer-events:none}
 .drama video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#000;transition:opacity .1s}
+/* シアタールーム */
+.btn.th{width:100%;margin-top:8px;background:linear-gradient(135deg,#5a2a7a,#a8306a);color:#fff;text-shadow:0 1px 0 rgba(40,0,30,.5)}
+.thb{max-width:420px}
+.thl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 6px}
+.thc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 8px;border:0;border-radius:16px;background:#fff6e4;box-shadow:0 3px 0 rgba(0,0,0,.18);font:inherit;color:#3a2a1a;cursor:pointer}
+.thc.dv{background:#f6e8f6}
+.thc:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.thi{position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#222}
+.thi img{width:100%;height:100%;object-fit:cover;display:block}
+.thi i{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 55%,rgba(0,0,0,.35))}
+.thi i svg{width:44px;height:44px;padding:10px;border-radius:50%;background:rgba(255,255,255,.88);color:#a8306a;fill:#a8306a}
+.thc b{font-size:15px}.thc small{font-size:12px;opacity:.7}
+.thw{text-align:center;margin:4px 0 0;font-size:13px;opacity:.8}
 </style>
 </head>
 <body>
@@ -414,6 +427,7 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 <button class="btn gc" id="bGacha"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>ぶきガチャ</button>
 <button class="btn" id="bBag"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>ぶき へんせい</button>
 </div>
+<button class="btn th" id="bTheater" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>シアタールーム</button>
 </div>
 </div>
 
@@ -436,6 +450,19 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 <div><svg aria-hidden="true"><use href="#i-cap"/></svg><p>えんで ぶきガチャを まわして、つよい ぶきを あつめよう</p></div>
 </div>
 <div class="col"><button class="btn go" id="bHowOk">OK</button></div>
+</div>
+</div>
+
+<div class="ov" id="ov-theater" hidden>
+<div class="box thb">
+<h2>シアタールーム</h2>
+<p class="sub">ボスの とうじょうシーンを なんどでも みられるよ</p>
+<div class="thl">
+<button class="thc" data-f="neko" aria-label="ねこますたーの とうじょうシーンを みる"><span class="thi"><img src="neko_thumb.jpg" alt="" width="270" height="480" decoding="async"><i aria-hidden="true"><svg><use href="#i-play"/></svg></i></span><b>ねこますたー</b><small>うらボス</small></button>
+<button class="thc dv" data-f="dmama" aria-label="デビルママの とうじょうシーンを みる"><span class="thi"><img src="dmama_thumb.jpg" alt="" width="270" height="480" decoding="async"><i aria-hidden="true"><svg><use href="#i-play"/></svg></i></span><b>デビルママ</b><small>超うらボス</small></button>
+</div>
+<p class="thw" id="thWait" hidden>よみこみちゅう…</p>
+<div class="col"><button class="btn go" id="bThOk">もどる</button></div>
 </div>
 </div>
 
@@ -2365,7 +2392,7 @@ function songData(k){if(BSONG[k])return BSONG[k];const s=SONGS[k],mel=parseMel(s
 const HQ_GAIN=.22;
 const BGM={hq:null,E:null,hv:null,key:null,d:null,g:null,next:0,step:0,lv:-1,tr:0,bf:1,lead:null,bossT:-99,endAt:0,nb:null};
 const BGM_VOL=.6;
-function bgmWantKey(){if(!G)return null;const t=AC.currentTime;
+function bgmWantKey(){if(!G||THR)return null;const t=AC.currentTime;
  if(G.demo){BGM.endAt=0;return'title';}
  if(G.mode!=='play'){if(!BGM.endAt)BGM.endAt=t;return t-BGM.endAt>3.2?'title':null;}
  BGM.endAt=0;if(G.bi)return null;if(HQM.has(G.si))return'hq'+G.si;if(G.enemies.some(e=>EN[e.k]&&EN[e.k].boss))BGM.bossT=t;return t-BGM.bossT<4?'boss':'st'+G.si;}
@@ -3071,7 +3098,7 @@ S.nekoIn=()=>{const N=(i,f1,f2,d,ty,v,dl)=>tone('ni'+i,f1,f2,d,ty,v,dl+.001);let
    between two sacred cedars, macro inserts (fan, eye), a landing, and the title. Graded like
    live action: backlit haze, bloom, god rays, depth of field, grain and a heavy vignette. */
 const DRT=15.4,DRSH=[['A',0,3.8],['B',3.8,6.4],['C',6.4,8.4],['E',8.4,9.6],['L',9.6,11],['F',11,15.4]];
-let DRM=null,drSeed=7;
+let DRM=null,drSeed=7,THR=0;
 /* cue times shared by the score and the titles: b=2nd shot, eye=eyes glow, c=fan, e=eye insert (3D only), l=landing, f=finale, T=title, end */
 const DRQ3={b:3.8,eye:5.55,c:6.5,e:8.35,l:9.7,f:11,T:11.75,end:DRT};
 const drR=()=>((drSeed=drSeed*16807%2147483647)-1)/2147483646;
@@ -3561,7 +3588,7 @@ function drFree(d){if(!d)return;if(d.v){try{d.v.pause();d.v.removeAttribute('src
  if(d.post){const P=d.post;[P.s,P.h1,P.h2,P.q1,P.q2,P.e1,P.e2].forEach(r=>{if(r.depthTexture)r.depthTexture.dispose();r.dispose();});[P.down,P.blur,P.comp].forEach(free);P.q.geometry.dispose();}
  if(d.R){d.R.dispose();d.R.forceContextLoss();}}catch(e){console.warn('drama free',e);}}
 function drFail(){const d=DRM;DRM=null;if(d){d.wrap.remove();drFree(d);}try{S.nekoIn();}catch(er){}}
-function drEnd(){const d=DRM;if(!d)return;DRM=null;drAudioStop(d,.25);d.wrap.style.transition='opacity .45s';d.wrap.style.opacity='0';d.wrap.style.pointerEvents='none';setTimeout(()=>{d.wrap.remove();drFree(d);},520);
+function drEnd(){const d=DRM;if(!d)return;DRM=null;THR=0;drAudioStop(d,.25);d.wrap.style.transition='opacity .45s';d.wrap.style.opacity='0';d.wrap.style.pointerEvents='none';setTimeout(()=>{d.wrap.remove();drFree(d);},520);
  const b=G.bi;if(b){const e=G.enemies.find(o=>o.id===b.id);if(e){e.x=b.px;e.y=b.py;fx('warp',e.x,ay(e),{c:d.dv?'#ff4a6a':'#ffb3d0'});fx('warp',e.x,ay(e),{c:d.dv?'#b040ff':'#c9a6ff'});}G.bi=null;G.shake=Math.max(G.shake||0,d.dv?.5:.35);}
  try{if(d.dv){tone('dvA',147,140,1.6,'sawtooth',.035);tone('dvB',73,70,1.4,'triangle',.08);}else{tone('nkA',392,392,1.6,'sine',.05);tone('nkB',196,190,1.2,'triangle',.06);}}catch(er){}}
 
@@ -3736,8 +3763,8 @@ const el={lv:$('#uLives'),co:$('#uCoins'),wv:$('#uWave'),go:$('#bGo'),goT:$('#go
 let cards=[];
 function toast(m){const t=curOv?$('#mtoast'):$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
-let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=!['title','name','how','unlock','reset'].includes(n);el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';$('#ov-name').hidden=n!=='name';$('#ov-how').hidden=n!=='how';fitOv();
- {const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=['title','stage','gacha','bag'].includes(n)&&innerWidth<=620?'#fff8ea':['name','how','unlock','reset'].includes(n)&&innerWidth<=620?'#8a9985':'#2c7440';}}
+let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=!['title','name','how','unlock','reset','theater'].includes(n);el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';$('#ov-name').hidden=n!=='name';$('#ov-how').hidden=n!=='how';$('#ov-theater').hidden=n!=='theater';fitOv();
+ {const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=['title','stage','gacha','bag'].includes(n)&&innerWidth<=620?'#fff8ea':['name','how','unlock','reset','theater'].includes(n)&&innerWidth<=620?'#8a9985':'#2c7440';}}
 /* shrink a menu box to fit the screen instead of scrolling */
 function fitOv(){const o=curOv&&document.getElementById('ov-'+curOv),b=o&&o.querySelector('.box');if(!b||b.classList.contains('full'))return;
  b.style.zoom='';b.classList.add('meas');const cs=getComputedStyle(o),av=o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),nd=b.scrollHeight;b.classList.remove('meas');
@@ -3749,7 +3776,7 @@ const HATS=[['none','なし'],['cap','キャップ'],['straw','むぎわら']];
 function renderHats(){const w=$('#hats');w.innerHTML=HATS.map(([id,l])=>`<button class="opt${save.hat===id?' on':''}" data-h="${id}"><canvas width="120" height="120"></canvas>${l}</button>`).join('');
  w.querySelectorAll('.opt').forEach(b=>{hatIcon(b.dataset.h,b.querySelector('canvas').getContext('2d'));
   b.addEventListener('click',()=>{save.hat=b.dataset.h;persist();S.ui();w.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));});});}
-function syncTitle(){$('#tName').textContent=heroName();$('#tNm').textContent=heroName();$('#tYen').textContent=save.yen.toLocaleString('ja-JP');}
+function syncTitle(){$('#bTheater').hidden=!thUnl();$('#tName').textContent=heroName();$('#tNm').textContent=heroName();$('#tYen').textContent=save.yen.toLocaleString('ja-JP');}
 function updSnd(){const h=save.mute?'#i-mute':'#i-snd';$('#sndUse').setAttribute('href',h);$('#sndUseT').setAttribute('href',h);}
 function drawBig(cn,now,sad){bigHero(cn,now,sad);}
 const ONE={train:'しんかんせんは 1だい までだよ',master:'ねこますたーは ひとり だけだよ'};
@@ -3778,12 +3805,12 @@ function toTitle(){if(!G||!G.demo||G.si!==selStage){G=newGame(selStage,true);set
 function pauseG(){if(G.demo||G.mode!=='play')return;paused=true;showOv('pause');lastUI='';}
 function resumeG(){paused=false;showOv(null);lastUI='';}
 function endGame(win){G.mode=win?'win':'lose';sel=place=null;let stars=0;const si=G.si,st=STAGES[si],first=!(save.stars[si]>0);let yen=0;
- const wasAll=allClear();let opened=false,opened2=false,gotM=false;
+ const wasAll=allClear();let opened=false,opened2=false,gotM=false;const thNew=win&&st.secret===2&&first;
  if(win){stars=G.lives>=18?3:G.lives>=10?2:1;yen=stageReward(si,stars,first);save.stars[si]=Math.max(save.stars[si]||0,stars);opened=!wasAll&&allClear()&&STAGES.some(q=>q.secret===1);opened2=st.secret===1&&first&&STAGES.some(q=>q.secret===2);if(opened)selStage=STAGES.findIndex(q=>q.secret===1);else if(opened2)selStage=STAGES.findIndex(q=>q.secret===2);else if(si+1<STAGES.length&&first&&unlocked(si+1))selStage=si+1;if(st.secret===1&&!(save.own.master>=0)){save.own.master=0;gotM=true;yen=0;}S.win();}
  else{yen=Math.round(rewBase(si)*.2*G.clr/st.waves/10)*10;S.lose();}
  save.yen+=yen;persist();
  $('#endT').textContent=win?'やったね！':'ざんねん…';
- $('#endM').textContent=win?(st.secret===2?'デビルママを たおした！ わるぐちの あらしも もう こわくない。'+heroName()+'は でんせつの ゆうしゃだ！':st.secret?(gotM?'ねこますたーを たおした！ ねこますたーが なかまに なった！「ぶき へんせい」で つれていけるよ。':'ねこますたーを たおした！ '+heroName()+'は せかいいち つよい！')+(opened2?' …そして「ちょう うらステージ」が ひらいた！':''):opened?'うらステージが ひらいた！ さいきょうの「ねこますたー」が まっているぞ…':heroName()+'が ジュースを まもりきった！ ママも にっこり。'):G.bossIn?EN[G.bossIn].nm+'に ジュースを のまれちゃった！ ボスは ゴールに いかせちゃ だめ。ぶきを つよくして、もういちど やってみよう！':'ジュースを のまれちゃった。ガチャで ぶきを つよくして、もういちど やってみよう！';
+ $('#endM').textContent=win?(st.secret===2?'デビルママを たおした！ わるぐちの あらしも もう こわくない。'+heroName()+'は でんせつの ゆうしゃだ！'+(thNew?' タイトルに「シアタールーム」が できたよ！':''):st.secret?(gotM?'ねこますたーを たおした！ ねこますたーが なかまに なった！「ぶき へんせい」で つれていけるよ。':'ねこますたーを たおした！ '+heroName()+'は せかいいち つよい！')+(opened2?' …そして「ちょう うらステージ」が ひらいた！':''):opened?'うらステージが ひらいた！ さいきょうの「ねこますたー」が まっているぞ…':heroName()+'が ジュースを まもりきった！ ママも にっこり。'):G.bossIn?EN[G.bossIn].nm+'に ジュースを のまれちゃった！ ボスは ゴールに いかせちゃ だめ。ぶきを つよくして、もういちど やってみよう！':'ジュースを のまれちゃった。ガチャで ぶきを つよくして、もういちど やってみよう！';
  const es=$('#endS');es.innerHTML=[0,1,2].map(i=>`<svg class="${i<stars?'f':''}" aria-hidden="true"><use href="#i-star"/></svg>`).join('');es.hidden=!win;
  const ey=$('#endY');ey.hidden=!yen&&!gotM;ey.classList.toggle('gotm',gotM);ey.innerHTML=gotM?'<canvas width="160" height="160"></canvas><span>ひみつの ぶき<br>「ねこますたー」ゲット！</span>':`<svg aria-hidden="true"><use href="#i-yen"/></svg>+${yen.toLocaleString('ja-JP')}えん${win&&first?' <small>はじめての クリアで 2ばい！</small>':''}`;
  if(gotM){drawIcon(ey.querySelector('canvas'),'master');gFlash('fr');setTimeout(()=>S.fanfare(),700);}
@@ -4047,12 +4074,28 @@ $('#bBBack').addEventListener('click',()=>{S.ui();backFromBag();});
   else if(ov==='bag')$('#bBBack').click();
   else if(ov==='name')$('#bNmOk').click();
   else if(ov==='how')$('#bHowOk').click();
+  else if(ov==='theater'){if(!$('#ov-theater').dataset.busy)$('#bThOk').click();}
   else if(ov==='unlock')$('#bUlNo').click();
   else if(ov==='reset')$('#bRsNo').click();
   else if(ov==='pause')resumeG();
   else if(ov==='end')$('#bETitle').click();
   else if(!ov&&G&&!G.demo&&G.mode==='play'){if(place||sel){place=sel=null;lastUI='';}else pauseG();}
   arm();});})();
+
+/* ===== シアタールーム: replay the secret bosses' entrance films (opens after the 超うらボス is beaten) ===== */
+const thUnl=()=>{const i=STAGES.findIndex(q=>q.secret===2);return i>=0&&save.stars[i]>0;};
+function openTheater(){if(!thUnl())return;S.ui();try{drPrefetch();dvPrefetch();}catch(er){}$('#thWait').hidden=true;delete $('#ov-theater').dataset.busy;showOv('theater');}
+/* wait (up to ~10 s) for the film's video to finish downloading, then play it over the menu */
+function thPlay(k){const ov=$('#ov-theater');if(DRM||ov.dataset.busy)return;S.ui();ov.dataset.busy='1';
+ const ready=()=>k==='dmama'?(dvVU||dvVS===2)&&(dvIM||dvIS===2):(drVU||drVS===2);let n=0;
+ const go=()=>{if(curOv!=='theater'){delete ov.dataset.busy;$('#thWait').hidden=true;return;}
+  if(!ready()&&n++<50){$('#thWait').hidden=n<3;setTimeout(go,200);return;}
+  $('#thWait').hidden=true;delete ov.dataset.busy;THR=1;let ok=false;try{ok=dramaStart({k});}catch(er){console.warn('theater',er);}
+  if(!ok){THR=0;toast('この たんまつでは みられないみたい…');}};
+ try{k==='dmama'?dvPrefetch():drPrefetch();}catch(er){}go();}
+$('#bTheater').addEventListener('click',openTheater);
+$('#bThOk').addEventListener('click',()=>{S.ui();showOv('title');});
+document.querySelectorAll('#ov-theater .thc').forEach(b=>b.addEventListener('click',()=>thPlay(b.dataset.f)));
 
 window.claude?.hot?.snapshot?.(()=>({save,game:G&&!G.demo&&G.mode==='play'?G:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

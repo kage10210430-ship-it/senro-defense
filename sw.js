@@ -1,5 +1,5 @@
-const V='senro-v33',MC='senro-media-2';
-const FILES=['./','index.html','three.min.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon-32.png','dmama_key2.jpg'];
+const V='senro-v34',MC='senro-media-2';
+const FILES=['./','index.html','three.min.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon-32.png','dmama_key2.jpg','neko_thumb.jpg','dmama_thumb.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==MC).map(k=>caches.delete(k)))).then(()=>caches.open(MC)).then(c=>c.delete('dmama_in.mp4',{ignoreSearch:true})).catch(()=>{}).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
