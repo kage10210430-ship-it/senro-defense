@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>せんろディフェンス</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -231,10 +231,86 @@ b.fn{font-size:min(var(--fb),calc(100cqw / var(--n,1)))!important}
 .gocd{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--oj);font-size:17px;font-weight:900;display:grid;place-items:center;line-height:1;text-shadow:none;flex:none}.gocd[hidden]{display:none}
 
 /* menus: no in-game HUD behind them; gacha & bag get their own solid backdrop */
-body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body[data-ov=stage] .dock,body[data-ov=reset] .hud,body[data-ov=reset] .dock,body[data-ov=unlock] .hud,body[data-ov=unlock] .dock,body[data-ov=gacha] .app,body[data-ov=bag] .app{visibility:hidden}
+body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body[data-ov=stage] .dock,body[data-ov=reset] .hud,body[data-ov=reset] .dock,body[data-ov=unlock] .hud,body[data-ov=unlock] .dock,body[data-ov=name] .hud,body[data-ov=name] .dock,body[data-ov=how] .hud,body[data-ov=how] .dock,body[data-ov=gacha] .app,body[data-ov=bag] .app{visibility:hidden}
 #ov-gacha{background:radial-gradient(130% 85% at 50% 22%,#5a3a9e 0%,#2b1d66 52%,#160f38 100%)}
 #ov-bag{background:radial-gradient(130% 85% at 50% 22%,#2f7d4a 0%,#1c4f2e 58%,#11341e 100%)}
 #ov-title .yen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+
+/* ===== app-like menus: no scrolling, no browser feel ===== */
+html,body{overscroll-behavior:none}
+*{-webkit-touch-callout:none}
+input{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+img,svg,canvas{-webkit-user-drag:none}
+.box{overflow:hidden;max-height:100%}
+.ov:not([hidden])>.box{animation:boxin .2s cubic-bezier(.2,1.3,.5,1)}
+@keyframes boxin{from{transform:scale(.94);opacity:.5}}
+.ib:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.hdr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;margin:0 0 2px}
+.hdr h2{font-size:clamp(22px,6.6vw,28px);white-space:nowrap}
+.hdr .ib,.ttl .ib,.pager .ib{background:#fff;border:2px solid var(--edge);box-shadow:0 3px 0 rgba(0,0,0,.14);color:var(--ink)}
+.hdr .ib svg,.ttl .ib svg{width:22px;height:22px}
+#ov-gacha .hdr{grid-template-columns:44px minmax(0,1fr) auto}
+.hdr .yen{margin:0;padding:3px 10px 3px 5px;font-size:15px}
+.hdr .yen svg{width:24px;height:24px}
+.cnt{justify-self:end;font-weight:800;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.chip{border:0;border-radius:999px;background:var(--tl);color:#fff;font:inherit;font-weight:800;font-size:12.5px;line-height:1.4;padding:3px 12px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.chip:active{transform:translateY(1px);box-shadow:none}
+.box.ttl{position:relative;padding-top:12px}
+.ttl .hb,.ttl .hs{position:absolute;top:12px;z-index:1}
+.ttl .hb{left:12px;font-weight:900;font-size:21px;color:var(--tl)}
+.ttl .hs{right:12px}
+.ttl canvas.big{height:clamp(120px,30dvh,250px);width:auto;aspect-ratio:300/320}
+.trow{display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0 0}
+.trow .yen{margin:0}
+.nmp{display:inline-flex;align-items:center;gap:6px;height:44px;max-width:52%;padding:0 14px 0 10px;border-radius:999px;background:#fff;border:2px solid var(--edge);box-shadow:0 3px 0 rgba(0,0,0,.12);font:inherit;font-weight:800;font-size:17px;color:var(--ink)}
+.nmp svg{width:22px;height:22px;flex:none}
+.nmp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmp:active{transform:translateY(2px);box-shadow:none}
+.ttl .opts{margin-top:10px}
+.ttl .opt canvas{width:clamp(44px,7dvh,60px);height:clamp(44px,7dvh,60px)}
+#ov-name{place-items:start center;padding-top:max(14vh,env(safe-area-inset-top))}
+.nin{display:block;width:100%;margin-top:4px;font:inherit;font-weight:800;font-size:22px;text-align:center;padding:12px;border:3px solid var(--edge);border-radius:16px;background:#fff;color:var(--ink);outline:none}
+.nin:focus{border-color:var(--oj)}
+.nin::placeholder{color:#c9bca4}
+.hw{display:grid;gap:8px;margin-top:12px;text-align:left}
+.hw div{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:2px solid var(--edge);border-radius:14px;padding:8px 10px}
+.hw svg{width:36px;height:36px;color:var(--tl)}
+.hw p{margin:0;font-size:14px;font-weight:700;line-height:1.45;word-break:keep-all}
+.lrow{margin-top:6px}
+#ov-stage .stages{margin-top:8px}
+#ov-stage .stg{padding:4px 3px}
+#ov-stage .stg .no{font-size:18px}
+#ov-stage .stg .stars svg{width:12px;height:12px}
+#ov-stage .sinfo{margin-top:8px;padding:6px 10px;font-size:12.5px;line-height:1.45}
+#ov-stage .story{margin:4px 0 3px;padding:5px 8px;line-height:1.5}
+#ov-stage .bigb{margin-top:10px}
+@media (max-height:740px){#ov-stage .sinfo .enl{display:none}}
+.slot{min-height:58px}
+.slot canvas{width:44px;height:44px}
+.box.full{height:100%;display:flex;flex-direction:column}
+.box.full>*{flex:none}
+.box.full>.wgrid{flex:1 1 0;min-height:0;overflow:hidden;align-content:start;margin-top:4px;padding-top:7px;touch-action:none}
+#ov-bag .wgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#ov-bag .wc canvas{width:min(52px,100%);height:auto;aspect-ratio:1}
+#ov-bag .wc .in{top:16px;bottom:auto;right:2px;width:18px;height:18px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;line-height:1;box-shadow:0 0 0 2px #fff}
+#ov-bag .wdet{grid-template-columns:76px minmax(0,1fr);gap:2px 10px;padding:7px 9px;margin-top:8px}
+#ov-bag .wdet canvas{width:76px;height:76px}
+#ov-bag .wdet h3{font-size:16px}
+#ov-bag .wdet p{min-height:2.8em;font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ov-bag .wdet .btn{min-height:40px;font-size:14px}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
+.pager .ib{width:40px;height:40px}
+.pager .ib svg{width:20px;height:20px}
+.pager .nx svg{transform:scaleX(-1)}
+.pager .ib:disabled{opacity:.35}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--edge)}
+.dots i.on{background:var(--oj)}
+#ov-gacha .gstage{margin-top:4px}
+#ov-gacha .rates{margin-top:6px;font-size:12px}
+.mtoast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 6px);transform:translateX(-50%);z-index:96;background:rgba(43,38,32,.92);color:#fff;padding:7px 16px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
+.mtoast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.ov:not([hidden])>.box{animation:none}}
 </style>
 </head>
 <body>
@@ -252,6 +328,8 @@ body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body
 <symbol id="i-yen" viewBox="0 0 24 24"><rect x="1.6" y="5" width="20.8" height="14" rx="3" fill="#9be38f" stroke="#3f8a3a" stroke-width="1.6"/><circle cx="12" cy="12" r="4.4" fill="#e2f9d6" stroke="#3f8a3a" stroke-width="1.2"/><path d="M9.9 9.3l2.1 2.6 2.1-2.6M12 11.9v3.4M10.2 12.6h3.6M10.2 14.1h3.6" stroke="#2f6a2a" stroke-width="1.25" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="i-cap" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 0 1 17 0z" fill="#ff5a6a" stroke="#b02a3a" stroke-width="1.4"/><path d="M3.5 12h17a8.5 8.5 0 0 1-17 0z" fill="#fff" stroke="#b9b2a6" stroke-width="1.4"/><ellipse cx="9" cy="8" rx="2.2" ry="1.3" fill="#fff" opacity=".7"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M14.5 2.5h3v3h3v3l-9.5 9.5-6-6z" fill="#59e3d4" stroke="#0e4f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.5 15.5l5 5M5 19l-2.2 2.2" stroke="#6b4a2b" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.2 19.8l1.1-4.5L15.9 4.7a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.7 18.7z" fill="#ffc83a" stroke="#8a5a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.2 19.8l1.1-4.5 3.4 3.4z" fill="#5a4630"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.4" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="currentColor" stroke-width="2.4" fill="none"/></symbol>
 </defs>
 </svg>
@@ -288,43 +366,60 @@ body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body
 </div>
 
 <div class="ov" id="ov-title" hidden>
-<div class="box">
+<div class="box ttl">
+<button class="ib hb" id="bHow" aria-label="あそびかた">？</button>
+<button class="ib hs" id="bSndT" aria-label="おと"><svg aria-hidden="true"><use id="sndUseT" href="#i-snd"/></svg></button>
 <canvas class="big" id="bigT" width="300" height="320"></canvas>
 <h1><span id="tName">ゆうしゃ</span>の<br>せんろディフェンス</h1>
+<div class="trow">
+<button class="nmp" id="bName" aria-label="なまえを かえる"><svg aria-hidden="true"><use href="#i-pen"/></svg><b id="tNm">ゆうしゃ</b></button>
 <div class="yen"><svg aria-hidden="true"><use href="#i-yen"/></svg><b id="tYen">0</b><span>えん</span></div>
-<label class="fld" for="inName">なまえ<input id="inName" maxlength="8" placeholder="ゆうしゃ" autocomplete="off"></label>
-<div class="lbl">ぼうし</div>
-<div class="opts" id="hats"></div>
+</div>
+<div class="opts" id="hats" role="group" aria-label="ぼうし"></div>
 <button class="btn go bigb" id="bStage"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>あそぶ！</button>
 <div class="row2">
 <button class="btn gc" id="bGacha"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg>ぶきガチャ</button>
 <button class="btn" id="bBag"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg>ぶき へんせい</button>
 </div>
-<ul class="how">
-<li>ステージを クリアすると えんが もらえるよ。あとの ステージほど たくさん！</li>
-<li>えんで ぶきガチャを まわして、つよい ぶきを あつめよう（ぜんぶで 20しゅるい）</li>
-<li>したの おみせで タワーを えらんで、くさの マスに おこう</li>
-<li>しゅじんこうを タップ → いきたい ばしょを タップで いどう。ひっさつで まとめて やっつけ！</li>
-</ul>
+</div>
+</div>
+
+<div class="ov" id="ov-name" hidden>
+<div class="box">
+<h2>なまえ</h2>
+<p class="sub">すきな なまえを つけてね（8もじ まで）</p>
+<input id="inName" class="nin" maxlength="8" placeholder="ゆうしゃ" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="なまえ">
+<div class="col"><button class="btn go" id="bNmOk">けってい</button></div>
+</div>
+</div>
+
+<div class="ov" id="ov-how" hidden>
+<div class="box">
+<h2>あそびかた</h2>
+<div class="hw">
+<div><svg aria-hidden="true"><use href="#i-coin"/></svg><p>したの おみせで タワーを えらんで、くさの マスに おこう</p></div>
+<div><svg aria-hidden="true"><use href="#i-spin"/></svg><p>しゅじんこうを タップ → いきたい ばしょを タップで いどう。ひっさつで まとめて やっつけ！</p></div>
+<div><svg aria-hidden="true"><use href="#i-yen"/></svg><p>ステージを クリアすると えんが もらえるよ。あとの ステージほど たくさん！</p></div>
+<div><svg aria-hidden="true"><use href="#i-cap"/></svg><p>えんで ぶきガチャを まわして、つよい ぶきを あつめよう</p></div>
+</div>
+<div class="col"><button class="btn go" id="bHowOk">OK</button></div>
 </div>
 </div>
 
 <div class="ov" id="ov-stage" hidden>
 <div class="box wide">
-<h2>ステージ</h2>
-<div class="lbl lrow">つれていく ぶき<button class="lnk" id="bDeckEdit">へんせいする</button></div>
+<div class="hdr"><button class="ib bk" id="bSBack" aria-label="もどる"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h2>ステージ</h2><span></span></div>
+<div class="lbl lrow">つれていく ぶき<button class="chip" id="bDeckEdit">へんせい</button></div>
 <div class="deck" id="sDeck"></div>
 <div class="stages" id="stages"></div>
 <div class="sinfo" id="sInfo"></div>
 <button class="btn go bigb" id="bPlay"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>しゅつげき！</button>
-<button class="btn back" id="bSBack">もどる</button>
 </div>
 </div>
 
 <div class="ov" id="ov-gacha" hidden>
 <div class="box wide">
-<h2>ぶきガチャ</h2>
-<div class="yen"><svg aria-hidden="true"><use href="#i-yen"/></svg><b id="gYen">0</b><span>えん</span></div>
+<div class="hdr"><button class="ib bk" id="bGBack" aria-label="もどる"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h2>ぶきガチャ</h2><div class="yen"><svg aria-hidden="true"><use href="#i-yen"/></svg><b id="gYen">0</b></div></div>
 <div class="gstage" id="gStage"><canvas id="gcv" width="560" height="460"></canvas></div>
 <div class="gres" id="gRes" hidden><div class="rgrid" id="gGrid"></div><p class="gnote" id="gNote"></p><button class="btn go" id="bGOk">OK</button></div>
 <div id="gCtl">
@@ -333,20 +428,18 @@ body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body
 <button class="btn go" id="bG10">10かい<span class="cst">3000えん</span></button>
 </div>
 <p class="rates"><b style="color:#ff3f7f">LR</b> 1%・<b style="color:#a44dff">UR</b> 5%・<b style="color:#f5a300">SR</b> 22%・<b style="color:#4f9dff">R</b> 72%<br>10かいは SR いじょうが 1つ かくてい！<br><span id="gPity"></span></p>
-<button class="btn back" id="bGBack">もどる</button>
 </div>
 </div>
 </div>
 
 <div class="ov" id="ov-bag" hidden>
-<div class="box wide">
-<h2>ぶき へんせい</h2>
+<div class="box wide full">
+<div class="hdr"><button class="ib bk" id="bBBack" aria-label="もどる"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h2>ぶき へんせい</h2><span class="cnt" id="bCount"></span></div>
 <div class="lbl">つれていく ぶき（5つまで）</div>
 <div class="deck" id="bDeck"></div>
 <div class="wdet" id="wDet"></div>
-<div class="lbl">ぶき ずかん <span id="bCount"></span></div>
 <div class="wgrid" id="wGrid"></div>
-<button class="btn back" id="bBBack">もどる</button>
+<div class="pager" id="wPg" hidden><button class="ib" id="wPrev" aria-label="まえの ページ"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="dots" id="wDots"></span><button class="ib nx" id="wNext" aria-label="つぎの ページ"><svg aria-hidden="true"><use href="#i-back"/></svg></button></div>
 </div>
 </div>
 
@@ -397,7 +490,7 @@ body[data-ov=title] .hud,body[data-ov=title] .dock,body[data-ov=stage] .hud,body
 </div>
 </div>
 </div>
-<div id="gFx" class="gfx" aria-hidden="true"></div><div id="gjFx" class="gjfx" aria-hidden="true"></div><canvas id="gConf" class="gconf" aria-hidden="true" hidden></canvas>
+<div class="mtoast" id="mtoast" role="status"></div><div id="gFx" class="gfx" aria-hidden="true"></div><div id="gjFx" class="gjfx" aria-hidden="true"></div><canvas id="gConf" class="gconf" aria-hidden="true" hidden></canvas>
 
 <script src="three.min.js"></script>
 <script>
@@ -2602,9 +2695,13 @@ S.ko=k=>{const T=(i,f1,f2,d,ty,v,dl)=>tone('ko'+i,f1,f2,d,ty,v,dl+.001);const m=
 const el={lv:$('#uLives'),co:$('#uCoins'),wv:$('#uWave'),go:$('#bGo'),goT:$('#goT'),sk:$('#bSk'),skT:$('#skT'),skc:$('#skCd'),sp:$('#bSp'),tp:$('#tp'),hp:$('#hp'),
  ovT:$('#ov-title'),ovP:$('#ov-pause'),ovE:$('#ov-end'),ovS:$('#ov-stage'),ovG:$('#ov-gacha'),ovB:$('#ov-bag'),ovR:$('#ov-reset'),ovU:$('#ov-unlock'),bigT:$('#bigT'),bigE:$('#bigE')};
 let cards=[];
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
+function toast(m){const t=curOv?$('#mtoast'):$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
-let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';}
+let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';$('#ov-name').hidden=n!=='name';$('#ov-how').hidden=n!=='how';fitOv();}
+/* shrink a menu box to fit the screen instead of scrolling */
+function fitOv(){const o=curOv&&document.getElementById('ov-'+curOv),b=o&&o.querySelector('.box');if(!b||b.classList.contains('full'))return;
+ b.style.zoom='';const cs=getComputedStyle(o),av=o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),nd=b.scrollHeight;
+ if(av>0&&nd>av+1)b.style.zoom=String(Math.max(.5,Math.floor(av/nd*1000)/1000));}
 function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} コスト${TW[k].cost}"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
  cards=[...sh.querySelectorAll('.card')];
  cards.forEach(b=>{const k=b.dataset.k;drawIcon(b.querySelector('canvas'),k);b.addEventListener('click',()=>pick(k));});}
@@ -2612,8 +2709,8 @@ const HATS=[['none','なし'],['cap','キャップ'],['straw','むぎわら']];
 function renderHats(){const w=$('#hats');w.innerHTML=HATS.map(([id,l])=>`<button class="opt${save.hat===id?' on':''}" data-h="${id}"><canvas width="120" height="120"></canvas>${l}</button>`).join('');
  w.querySelectorAll('.opt').forEach(b=>{hatIcon(b.dataset.h,b.querySelector('canvas').getContext('2d'));
   b.addEventListener('click',()=>{save.hat=b.dataset.h;persist();S.ui();w.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b));});});}
-function syncTitle(){$('#tName').textContent=heroName();$('#tYen').textContent=save.yen.toLocaleString('ja-JP');}
-function updSnd(){$('#sndUse').setAttribute('href',save.mute?'#i-mute':'#i-snd');}
+function syncTitle(){$('#tName').textContent=heroName();$('#tNm').textContent=heroName();$('#tYen').textContent=save.yen.toLocaleString('ja-JP');}
+function updSnd(){const h=save.mute?'#i-mute':'#i-snd';$('#sndUse').setAttribute('href',h);$('#sndUseT').setAttribute('href',h);}
 function drawBig(cn,now,sad){bigHero(cn,now,sad);}
 const ONE={train:'しんかんせんは 1だい までだよ',master:'ねこますたーは ひとり だけだよ'};
 const trainMax=k=>!!ONE[k]&&G.towers.some(t=>t.k===k);
@@ -2672,12 +2769,25 @@ el.sk.addEventListener('click',skill);
 el.sp.addEventListener('click',()=>{if(G.demo)return;G.speed=G.speed===1?2:1;lastUI='';});
 $('#bPause').addEventListener('click',pauseG);
 $('#bSnd').addEventListener('click',()=>{save.mute=!save.mute;persist();updSnd();});
+$('#bSndT').addEventListener('click',()=>{save.mute=!save.mute;persist();updSnd();S.ui();});
 $('#bUp').addEventListener('click',upgrade);$('#bSell').addEventListener('click',sell);$('#bX').addEventListener('click',()=>{sel=null;lastUI='';});
 $('#bPlay').addEventListener('click',()=>{if(!unlocked(selStage))return;begin(selStage);});
 $('#bResume').addEventListener('click',resumeG);$('#bRetry').addEventListener('click',()=>begin(G.si));$('#bPTitle').addEventListener('click',toTitle);
 $('#bAgain').addEventListener('click',()=>begin(G.si));$('#bETitle').addEventListener('click',toTitle);$('#bNext').addEventListener('click',()=>{selStage=G.si+1;begin(selStage);});
 $('#bStage').addEventListener('click',()=>openStage());$('#bGacha').addEventListener('click',()=>openGacha());$('#bBag').addEventListener('click',()=>openBag());
 $('#inName').addEventListener('input',e=>{save.name=e.target.value.slice(0,8);persist();syncTitle();});
+const closeName=()=>{const i=$('#inName');i.blur();save.name=i.value.trim().slice(0,8);i.value=save.name;persist();syncTitle();S.ui();showOv('title');};
+$('#bName').addEventListener('click',()=>{S.ui();$('#inName').value=save.name||'';showOv('name');setTimeout(()=>{try{$('#inName').focus();}catch(e){}},60);});
+$('#bNmOk').addEventListener('click',closeName);
+$('#inName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeName();}});
+$('#bHow').addEventListener('click',()=>{S.ui();showOv('how');});$('#bHowOk').addEventListener('click',()=>{S.ui();showOv('title');});
+/* app feel: no long-press menus, no text selection, no dragging, no pinch */
+addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault();});
+addEventListener('selectstart',e=>{if(e.target.tagName!=='INPUT')e.preventDefault();});
+addEventListener('dragstart',e=>e.preventDefault());
+addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('resize',()=>{fitOv();if(curOv==='bag')renderBag();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitOv).catch(()=>{});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||G.demo||G.mode!=='play')return;
  if(e.key===' '){e.preventDefault();if(!paused)startWave();}else if(e.key==='p'||e.key==='P'){paused?resumeG():pauseG();}
  else if(e.key==='Escape'){place=null;sel=null;lastUI='';}else if('12345'.includes(e.key)){const k=ORDER[+e.key-1];if(k)pick(k);}else if(e.key==='s'||e.key==='S')skill();});
@@ -2747,11 +2857,11 @@ function renderStages(){const w=$('#stages');
  w.querySelectorAll('.stg').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(!unlocked(i)){toast(STAGES[i].secret?'ぜんぶの ステージを クリアすると ひらくよ':'まえの ステージを クリアしてね');return;}S.ui();selStage=i;renderStages();G=newGame(selStage,true);setupDemo();}));
  const s=STAGES[selStage],first=!(save.stars[selStage]>0);
  $('#sInfo').innerHTML=`<b>${s.secret?'うら':selStage+1}. ${s.name}</b>・${s.waves}ウェーブ<br><span class="rw">クリアで ${s.secret?'？？？':yenS(stageReward(selStage,1,first))+'〜'+yenS(stageReward(selStage,3,first))+'えん'+(first?'（はじめては 2ばい！）':'')}</span><span class="story${s.secret?' sec':''}"><b>ボス「${EN[s.boss].nm}」</b>${STORY[selStage]||''}</span><span class="enl">でる てき：${s.kinds.map(k=>EN[k].nm).join('・')}${selStage>=6?'・サングラスママ':''}</span>`;
- $('#bPlay').disabled=!unlocked(selStage);}
+ $('#bPlay').disabled=!unlocked(selStage);if(curOv==='stage')fitOv();}
 /* gacha */
 const GA={on:false,t0:0,res:null,best:'R',mach:null,snd:0};
 function openGacha(){S.ui();GA.on=false;$('#gRes').hidden=true;$('#gCtl').hidden=false;$('#gStage').hidden=false;gSync();showOv('gacha');}
-function gSync(){$('#gYen').textContent=yenS(save.yen);$('#bG1').disabled=save.yen<G1;$('#bG10').disabled=save.yen<G10;$('#gPity').textContent=`あと ${PITY-save.pity}かいで UR いじょうが かくてい`;syncTitle();}
+function gSync(){$('#gYen').textContent=yenS(save.yen);$('#bG1').disabled=save.yen<G1;$('#bG10').disabled=save.yen<G10;$('#gPity').textContent=`あと ${PITY-save.pity}かいで UR いじょうが かくてい`;$('#bGBack').style.visibility=GA.on?'hidden':'';syncTitle();}
 function roll(min){save.pity++;let r;if(save.pity>=PITY)r=R()<1/6?'LR':'UR';else{const x=R()*100;r=x<RAR.LR.p?'LR':x<RAR.LR.p+RAR.UR.p?'UR':x<RAR.LR.p+RAR.UR.p+RAR.SR.p?'SR':'R';}
  if(min&&r==='R')r='SR';if(r==='UR'||r==='LR')save.pity=0;const ks=ALLK.filter(k=>TW[k].rar===r);return ks[(R()*ks.length)|0];}
 function pull(n){const cost=n===10?G10:G1;if(GA.on)return;if(save.yen<cost){toast('えんが たりないよ。ステージを クリアしよう！');return;}
@@ -2763,7 +2873,7 @@ function finishGacha(){GA.on=false;const out=GA.res,g=$('#gGrid');g.className='r
  g.querySelectorAll('canvas').forEach((c,i)=>{try{drawIcon(c,out[i].k);}catch(e){}});
  $('#gNote').textContent=out.some(o=>o.t==='new')?'あたらしい ぶきは「ぶき へんせい」で つれていけるよ！':'おなじ ぶきが でると +1 で つよくなる（R・SRは +5、UR いじょうは +10 まで）';
  $('#gStage').hidden=true;$('#gRes').hidden=false;gSync();const big=!!GPRE[GA.best],now=performance.now()/1000;if(big)startConf(GA.best==='LR',now);else stopConf();
- if(big&&GA.f3)S.urHit();else if(GA.best==='LR'){gFlash('fr');S.legend();}else if(GA.best!=='R')S.rare();else S.open();$('#gRes').classList.toggle('lr',GA.best==='LR');$('#gRes').classList.toggle('ur',GA.best==='UR');}
+ if(big&&GA.f3)S.urHit();else if(GA.best==='LR'){gFlash('fr');S.legend();}else if(GA.best!=='R')S.rare();else S.open();$('#gRes').classList.toggle('lr',GA.best==='LR');$('#gRes').classList.toggle('ur',GA.best==='UR');fitOv();}
 /* gacha show: R/SR normal, UR gorgeous, LR super gorgeous */
 const GPRE={UR:1.5,LR:3},GPOST={UR:1.6,LR:3.4};
 function gFlash(cls){const f=$('#gFx');if(!f)return;f.className='gfx';void f.offsetWidth;f.className='gfx '+cls;}
@@ -2828,28 +2938,41 @@ function stopConf(){CONF.ps=null;CONF.until=0;const c=$('#gConf');if(c){c.hidden
 function drawConf(){const c=$('#gConf');if(!c||!CONF.ps)return;const now=performance.now()/1000;if(now>CONF.until||curOv!=='gacha'){stopConf();return;}const x=c.getContext('2d'),t=now-CONF.t0,fade=Math.min(1,(CONF.until-now)/.8);x.clearRect(0,0,c.width,c.height);
  for(const p of CONF.ps){const y=p.y+p.v*t,xx=p.x+Math.sin(t*2+p.sw)*30;if(y<-20||y>c.height+20)continue;x.save();x.globalAlpha=fade;x.translate(xx,y);x.rotate(p.r+p.rv*t);x.scale(1,Math.abs(Math.cos(t*4+p.sw))+.15);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();}}
 /* bag */
-let bagSel=null,bagFrom='title';
-function openBag(k,from){S.ui();bagSel=k||bagSel||save.deck[0];if(from)bagFrom=from;renderBag();showOv('bag');}
+let bagSel=null,bagFrom='title',bagPage=-1,bagPages=1,bagSwipe=0;
+function openBag(k,from){S.ui();bagSel=k||bagSel||save.deck[0];if(from)bagFrom=from;bagPage=-1;showOv('bag');renderBag();}
 function bar(v){return `<span class="bar"><i style="width:${Math.round(clamp(v,.06,1)*100)}%"></i></span>`;}
-function renderBag(){renderDeck($('#bDeck'),k=>{bagSel=k;S.ui();renderBag();});
- const list=RORD.flatMap(r=>ALLK.filter(k=>TW[k].rar===r&&(!TW[k].hide||save.own[k]>=0))),own=list.filter(k=>save.own[k]>=0).length;$('#bCount').textContent=own+' / '+list.length;
- const w=$('#wGrid');w.innerHTML=list.map(k=>{const o=save.own[k]>=0,t=TW[k];return `<button class="wc r-${t.rar}${o?'':' no'}${k===bagSel?' sel':''}" data-k="${k}" aria-label="${o?(t.long||t.name):'まだ もっていない ぶき'}"><i class="rb ${t.rar}">${t.rar}</i>${o&&save.own[k]?`<i class="plus">+${save.own[k]}</i>`:''}${save.deck.includes(k)?'<i class="in">へんせい中</i>':''}<canvas width="112" height="112"></canvas>${nmB(o?t.name:'？？？')}</button>`;}).join('');
- w.querySelectorAll('.wc').forEach(b=>{const k=b.dataset.k;drawIcon(b.querySelector('canvas'),k,!(save.own[k]>=0));b.addEventListener('click',()=>{bagSel=k;S.ui();renderBag();});});
+function wcHTML(k){const o=save.own[k]>=0,t=TW[k];return `<button class="wc r-${t.rar}${o?'':' no'}${k===bagSel?' sel':''}" data-k="${k}" aria-label="${o?(t.long||t.name):'まだ もっていない ぶき'}"><i class="rb ${t.rar}">${t.rar}</i>${o&&save.own[k]?`<i class="plus">+${save.own[k]}</i>`:''}${save.deck.includes(k)?'<i class="in" title="へんせい中">✓</i>':''}<canvas width="112" height="112"></canvas>${nmB(o?t.name:'？？？')}</button>`;}
+function renderBag(){renderDeck($('#bDeck'),k=>{bagSel=k;bagPage=-1;S.ui();renderBag();});
+ const list=RORD.flatMap(r=>ALLK.filter(k=>TW[k].rar===r&&(!TW[k].hide||save.own[k]>=0))),own=list.filter(k=>save.own[k]>=0).length;$('#bCount').textContent=own+'/'+list.length;
  const k=bagSel,t=TW[k],o=save.own[k]>=0,inD=save.deck.includes(k),pl=o?save.own[k]:0,d=$('#wDet');
  const dmg=t.dmg[0]*(1+.1*pl)*(t.n&&k!=='papa'?t.n[0]*.7:1),rng=t.rng[0];
  d.innerHTML=`<canvas width="192" height="192"></canvas><h3>${o?(t.long||t.name):'？？？'}<small style="color:${RAR[t.rar].c}">${t.rar}・${RAR[t.rar].full}${pl?'・+'+pl+'（こうげき +'+pl*10+'%）':''}</small></h3>
  <div class="st">こうげき${bar(Math.sqrt(dmg/170))}れんしゃ${bar(Math.log(6/t.rate[0])/Math.log(6/.18))}とどく${rng>500?(k==='master'?'<span>がめん ぜんぶ！</span>':'<span>せんろ ぜんぶ！</span>'):bar((rng-50)/140)}</div>
- <p>${o?t.info+'・おく コスト '+t.cost:'ガチャで でるかも…？'}</p>${o?`<button class="btn ${inD?'':'go'}" id="bDeckT">${inD?'へんせいから はずす':'つれていく'}</button>`:''}`;
+ <p>${o?t.info+'・おく コスト '+t.cost:'ガチャで でるかも…？'}</p><button class="btn ${o&&!inD?'go':''}" id="bDeckT"${o?'':' disabled'}>${o?(inD?'へんせいから はずす':'つれていく'):'まだ もっていない'}</button>`;
  drawIcon(d.querySelector('canvas'),k,!o);
- const bt=$('#bDeckT');if(bt)bt.addEventListener('click',()=>{if(inD){if(save.deck.length<=1){toast('1つは つれていこう');return;}save.deck=save.deck.filter(x=>x!==k);}
-  else{if(save.deck.length>=5){toast('いっぱい！ どれかを はずしてね');return;}save.deck.push(k);}S.ui();persist();buildShop();renderBag();});}
+ const bt=$('#bDeckT');if(bt&&o)bt.addEventListener('click',()=>{if(inD){if(save.deck.length<=1){toast('1つは つれていこう');return;}save.deck=save.deck.filter(x=>x!==k);}
+  else{if(save.deck.length>=5){toast('いっぱい！ どれかを はずしてね');return;}save.deck.push(k);}S.ui();persist();buildShop();renderBag();});
+ /* weapon book: as many rows as fit, more in pages (no scrolling) */
+ const w=$('#wGrid'),pg=$('#wPg'),gap=6,cols=5;let per=list.length;
+ if(w.offsetParent){pg.hidden=true;w.innerHTML=wcHTML(list[0]);const cH=w.firstElementChild.offsetHeight,cap=()=>Math.max(1,Math.floor((w.clientHeight-7+gap)/(cH+gap)))*cols;
+  per=cap();if(per<list.length){pg.hidden=false;per=cap();}}
+ bagPages=Math.max(1,Math.ceil(list.length/per));if(bagPage<0){const i=list.indexOf(bagSel);bagPage=i<0?0:Math.floor(i/per);}bagPage=clamp(bagPage,0,bagPages-1);
+ w.innerHTML=list.slice(bagPage*per,bagPage*per+per).map(wcHTML).join('');
+ w.querySelectorAll('.wc').forEach(b=>{const kk=b.dataset.k;drawIcon(b.querySelector('canvas'),kk,!(save.own[kk]>=0));b.addEventListener('click',()=>{if(performance.now()-bagSwipe<350)return;bagSel=kk;S.ui();renderBag();});});
+ $('#wDots').innerHTML=bagPages>1?[...Array(bagPages)].map((_,i)=>`<i class="${i===bagPage?'on':''}"></i>`).join(''):'';
+ $('#wPrev').disabled=bagPage<=0;$('#wNext').disabled=bagPage>=bagPages-1;}
+function bagFlip(dv){const n=clamp(bagPage+dv,0,bagPages-1);if(n===bagPage)return;bagPage=n;S.ui();renderBag();}
+$('#wPrev').addEventListener('click',()=>bagFlip(-1));$('#wNext').addEventListener('click',()=>bagFlip(1));
+(()=>{const w=$('#wGrid');let x0=null,y0=0;w.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;});
+ w.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){bagSwipe=performance.now();bagFlip(dx<0?1:-1);}});
+ w.addEventListener('pointercancel',()=>{x0=null;});})();
 function backFromBag(){if(bagFrom==='stage')openStage();else toTitle();}
 $('#bSBack').addEventListener('click',()=>{S.ui();toTitle();});
 $('#bDeckEdit').addEventListener('click',()=>openBag(null,'stage'));
 $('#bBag').addEventListener('click',()=>{bagFrom='title';},true);
 $('#bG1').addEventListener('click',()=>pull(1));$('#bG10').addEventListener('click',()=>pull(10));
 
-$('#bGOk').addEventListener('click',()=>{S.ui();stopConf();$('#gRes').hidden=true;$('#gStage').hidden=false;$('#gCtl').hidden=false;gSync();});
+$('#bGOk').addEventListener('click',()=>{S.ui();stopConf();$('#gRes').hidden=true;$('#gStage').hidden=false;$('#gCtl').hidden=false;gSync();fitOv();});
 $('#bGBack').addEventListener('click',()=>{S.ui();stopConf();toTitle();});
 $('#bBBack').addEventListener('click',()=>{S.ui();backFromBag();});
 
@@ -2868,6 +2991,26 @@ $('#bBBack').addEventListener('click',()=>{S.ui();backFromBag();});
  $('#bRsYes').addEventListener('click',()=>{try{localStorage.removeItem(KEY);}catch(e){}
   for(const k of Object.keys(save))delete save[k];Object.assign(save,{name:'',hat:'straw',stars:[],mute:false});GA.res=null;
   migrate();persist();$('#inName').value='';buildShop();renderHats();updSnd();G=null;toTitle();});})();
+
+/* --- installed app: the phone's back key moves back inside the game instead of closing it --- */
+(()=>{const app=(()=>{try{return navigator.standalone||['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches);}catch(e){return false;}})();
+ if(!app||!history.pushState)return;let armed=false,quitT=0;
+ const arm=()=>{if(armed)return;try{history.pushState({sd:1},'');armed=true;}catch(e){}};
+ document.addEventListener('pointerdown',arm,true);
+ addEventListener('popstate',()=>{armed=false;const ov=curOv;
+  if(ov==='title'){if(quitT)return;toast('もう いちど おすと おわるよ');quitT=setTimeout(()=>{quitT=0;arm();},2000);return;}
+  if(GA.on){}
+  else if(ov==='stage')$('#bSBack').click();
+  else if(ov==='gacha')(!$('#gRes').hidden?$('#bGOk'):$('#bGBack')).click();
+  else if(ov==='bag')$('#bBBack').click();
+  else if(ov==='name')$('#bNmOk').click();
+  else if(ov==='how')$('#bHowOk').click();
+  else if(ov==='unlock')$('#bUlNo').click();
+  else if(ov==='reset')$('#bRsNo').click();
+  else if(ov==='pause')resumeG();
+  else if(ov==='end')$('#bETitle').click();
+  else if(!ov&&G&&!G.demo&&G.mode==='play'){if(place||sel){place=sel=null;lastUI='';}else pauseG();}
+  arm();});})();
 
 window.claude?.hot?.snapshot?.(()=>({save,game:G&&!G.demo&&G.mode==='play'?G:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
