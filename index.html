@@ -349,7 +349,7 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 .drama video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#000;transition:opacity .1s}
 /* シアタールーム */
 .btn.th{width:100%;margin-top:8px;background:linear-gradient(135deg,#5a2a7a,#a8306a);color:#fff;text-shadow:0 1px 0 rgba(40,0,30,.5)}
-.thb{max-width:420px}
+.thb{max-width:420px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .thl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 6px}
 .thc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 8px;border:0;border-radius:16px;background:#fff6e4;box-shadow:0 3px 0 rgba(0,0,0,.18);font:inherit;color:#3a2a1a;cursor:pointer}
 .thc.dv{background:#f6e8f6}
@@ -459,7 +459,7 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 
 <div class="ov" id="ov-theater" hidden>
 <div class="box thb">
-<h2>シアタールーム</h2>
+<div class="hdr"><button class="ib bk" id="bThBack" aria-label="もどる"><svg aria-hidden="true"><use href="#i-back"/></svg></button><h2>シアタールーム</h2><span></span></div>
 <p class="sub">ボスの とうじょうシーンを なんどでも みられるよ</p>
 <div class="thl">
 <button class="thc" data-f="neko" aria-label="ねこますたーの とうじょうシーンを みる"><span class="thi"><img src="neko_thumb.jpg" alt="" width="270" height="480" decoding="async"><i aria-hidden="true"><svg><use href="#i-play"/></svg></i></span><b>ねこますたー</b><small>うらボス</small></button>
@@ -4346,7 +4346,7 @@ function thPlay(k){const ov=$('#ov-theater');if(DRM||ov.dataset.busy)return;S.ui
   if(!ok){THR=0;toast('この たんまつでは みられないみたい…');}};
  try{k==='ritsu'?rtPrefetch():k==='dmama'?dvPrefetch():drPrefetch();}catch(er){}go();}
 $('#bTheater').addEventListener('click',openTheater);
-$('#bThOk').addEventListener('click',()=>{S.ui();showOv('title');});
+['#bThOk','#bThBack'].forEach(q=>$(q).addEventListener('click',()=>{S.ui();showOv('title');}));
 document.querySelectorAll('#ov-theater .thc').forEach(b=>b.addEventListener('click',()=>thPlay(b.dataset.f)));
 
 window.claude?.hot?.snapshot?.(()=>({save,game:G&&!G.demo&&G.mode==='play'?G:null}));
