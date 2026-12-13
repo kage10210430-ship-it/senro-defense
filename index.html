@@ -3843,7 +3843,7 @@ Object.assign(DECO2,{nano:()=>nanoClump(1.15)});
 /* ---------- entrance film (ritsu_in3.mp4): one flowing take (the only switch hides behind the stomp), a live score
    whose beat grid is fitted to the film (the transformation lands on b12, the stomp on b25, the bouquet on b48).
    Without the film it plays the key art (ritsu_key.jpg) with zoom punches on the beat; without either, a drawn backdrop. ---------- */
-const RTVID='ritsu_in3.mp4',RTIMG='ritsu_key2.jpg',RTQ={bpm:131.757,b0:.2554,cuts:[],big:[12,25,48],S:25,T:49,nb:54,hold:22.62,end:26.75};let rtVU=null,rtIM=null,rtVS=0,rtIS=0;
+const RTVID='ritsu_in4.mp4',RTIMG='ritsu_key2.jpg',RTQ={bpm:131.757,b0:.2554,cuts:[],big:[12,25,48],S:25,T:49,nb:54,hold:23.5,end:26.75};let rtVU=null,rtIM=null,rtVS=0,rtIS=0;
 const rtBL=()=>60/RTQ.bpm,rtBt=b=>RTQ.b0+b*rtBL();
 function rtPrefetch(){const get=(u,min)=>fetch(u).then(r=>r.ok?r.blob():null).then(b=>b&&b.size>min?b:null);
  try{if(!rtVU&&rtVS!==1){rtVS=1;get(window.__rtvid||RTVID,2e5).then(b=>{if(b){rtVU=URL.createObjectURL(/video/.test(b.type)?b:new Blob([b],{type:'video/mp4'}));rtVS=3;}else rtVS=2;}).catch(()=>{rtVS=2;});}}catch(e){rtVS=2;}
@@ -3994,8 +3994,8 @@ function rtAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,bl=rtBL(),t0=
  slide(bt(29),bl*1.1,250,620,.04);bell(bt(31),n2m('E7'),.1,.03);bell(bt(31.5),n2m('G7'),.1,.03);
  [33,33.5,34,34.5].forEach((b,i)=>tom(bt(b),150+i*12,.12));
  slide(bt(35.6),bl*.8,300,1100,.05);tom(bt(36.5),320,.16);
- whoosh(bt(38)+.05,.06);whoosh(bt(39),.05);boing(bt(41.5),.06);sparkle(bt(42));
- riser(bt(B1),bl*4,.06);slide(bt(B1),bl*1.4,260,1200,.05);boing(bt(45.5),.09);whoosh(bt(47.3),.08);
+ whoosh(bt(38)+.05,.06);whoosh(bt(39),.05);tom(bt(41),260,.18);whistle(bt(41)+.03,bl*1.1,.04);sparkle(bt(41.5));
+ riser(bt(B1),bl*4,.06);slide(bt(B1),bl*1.4,260,1200,.05);boing(bt(45.5),.09);whoosh(bt(46),.08);sparkle(bt(47.3));
  boom(bt(V),.7);sparkle(bt(V));whistle(bt(V)+.02,bl*1.4,.035);boing(bt(T+1),.07);boing(bt(T+2),.06);
  boom(bt(NB),.55);pluck(bt(NB),[55,59,62,67,71],.09,3000);bass(bt(NB),43,1.4,.16);kick(bt(NB),.7);}
 
