@@ -318,6 +318,25 @@ body.bi::before{opacity:1}
 .app{position:relative;z-index:1}
 .hud,.dock{transition:filter .7s}
 body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
+
+/* phones: the main menus fill the whole screen (no dark frame around them) */
+.box.meas{justify-content:flex-start!important;height:auto!important}
+@media (max-width:620px){
+ #ov-title,#ov-stage,#ov-gacha,#ov-bag{padding:0;background:var(--sand)}
+ #ov-title>.box,#ov-stage>.box,#ov-gacha>.box,#ov-bag>.box{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;animation:none;display:flex;flex-direction:column;justify-content:center;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ #ov-title>.box>*,#ov-stage>.box>*,#ov-gacha>.box>*{flex:none}
+ #ov-title>.box{background:radial-gradient(120% 60% at 50% 26%,#fffdf6 0,var(--sand) 70%)}
+ #ov-bag>.box{justify-content:flex-start}
+ #ov-gacha>.box{justify-content:flex-start}
+ #ov-gacha .hdr{margin-bottom:auto}
+ #ov-gacha>.box::after{content:'';flex:none;margin-top:auto}
+ .ttl .hb,.ttl .hs{top:max(14px,env(safe-area-inset-top))}
+ .ttl .hb{left:max(14px,env(safe-area-inset-left))}
+ .ttl .hs{right:max(14px,env(safe-area-inset-right))}
+ .ttl canvas.big{height:clamp(120px,34dvh,300px)}
+ .ttl .bigb{margin-top:14px}
+}
 </style>
 </head>
 <body>
@@ -376,7 +395,7 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 <div class="box ttl">
 <button class="ib hb" id="bHow" aria-label="あそびかた">？</button>
 <button class="ib hs" id="bSndT" aria-label="おと"><svg aria-hidden="true"><use id="sndUseT" href="#i-snd"/></svg></button>
-<canvas class="big" id="bigT" width="300" height="320"></canvas>
+<canvas class="big" id="bigT" width="420" height="448"></canvas>
 <h1><span id="tName">ゆうしゃ</span>の<br>せんろディフェンス</h1>
 <div class="trow">
 <button class="nmp" id="bName" aria-label="なまえを かえる"><svg aria-hidden="true"><use href="#i-pen"/></svg><b id="tNm">ゆうしゃ</b></button>
@@ -2609,7 +2628,7 @@ function bigHero(cn,now,sad){const fam=cn.id==='bigE',key=cn.id+(fam&&sad?'s':''
   else{setEx(pu.head,(now%3.9)<.13?'blink':'idle');pu.bob.position.y=Math.abs(Math.sin(now*2.2+1))*1.2;pu.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.3+Math.abs(Math.sin(now*2.2))*.5));
    setEx(mu.head,(now%4.3)<.13?'blink':'idle');mu.bob.position.y=Math.abs(Math.sin(now*2.2+2))*1;}
   snap(b.o,600,320,[0,32,150],[0,24,0],cn.getContext('2d'),600,320,1.1);}
- else snap(b.o,300,320,[0,30,118],[0,24,0],cn.getContext('2d'),300,320,1.2);}
+ else snap(b.o,cn.width,cn.height,[0,30,118],[0,24,0],cn.getContext('2d'),cn.width,cn.height,1.2);}
 
 /* ===== boss defeat shows: a different finale for every big boss ===== */
 const BKD={golem:2.6,hanao:2.6,troll:2.6,tako:2.6,pump:2.6,kappa:2.8,mummy:2.6,yuki:2.8,vamp:2.6,oni:3,dragon:2.8,maou:3,neko:3.4};
@@ -2805,10 +2824,11 @@ const el={lv:$('#uLives'),co:$('#uCoins'),wv:$('#uWave'),go:$('#bGo'),goT:$('#go
 let cards=[];
 function toast(m){const t=curOv?$('#mtoast'):$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600);}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
-let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=n!=='title';el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';$('#ov-name').hidden=n!=='name';$('#ov-how').hidden=n!=='how';fitOv();}
+let curOv=null;function showOv(n){curOv=n;document.body.dataset.ov=n||'';el.ovT.hidden=!['title','name','how','unlock','reset'].includes(n);el.ovP.hidden=n!=='pause';el.ovE.hidden=n!=='end';el.ovS.hidden=n!=='stage';el.ovG.hidden=n!=='gacha';el.ovB.hidden=n!=='bag';el.ovR.hidden=n!=='reset';el.ovU.hidden=n!=='unlock';$('#ov-name').hidden=n!=='name';$('#ov-how').hidden=n!=='how';fitOv();
+ {const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=['title','stage','gacha','bag'].includes(n)&&innerWidth<=620?'#fff8ea':['name','how','unlock','reset'].includes(n)&&innerWidth<=620?'#8a9985':'#2c7440';}}
 /* shrink a menu box to fit the screen instead of scrolling */
 function fitOv(){const o=curOv&&document.getElementById('ov-'+curOv),b=o&&o.querySelector('.box');if(!b||b.classList.contains('full'))return;
- b.style.zoom='';const cs=getComputedStyle(o),av=o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),nd=b.scrollHeight;
+ b.style.zoom='';b.classList.add('meas');const cs=getComputedStyle(o),av=o.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),nd=b.scrollHeight;b.classList.remove('meas');
  if(av>0&&nd>av+1)b.style.zoom=String(Math.max(.5,Math.floor(av/nd*1000)/1000));}
 function buildShop(){ORDER=save.deck.slice();const sh=$('#shop');sh.innerHTML=ORDER.map(k=>`<button class="card ${TW[k].rar}" data-k="${k}" aria-label="${TW[k].long||TW[k].name} コスト${TW[k].cost}"><i class="rbar"></i><canvas width="160" height="160"></canvas>${nmB(TW[k].name)}<span class="cost">${COIN}${TW[k].cost}</span></button>`).join('');
  cards=[...sh.querySelectorAll('.card')];
