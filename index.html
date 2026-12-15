@@ -2251,8 +2251,16 @@ const nmB=s=>`<b class="fn" style="--n:${[...s].length}">${s}</b>`;
 /* ---------- sound ---------- */
 let AC=null;const lastS={};
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return;}try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}
-function tone(id,f1,f2,dur,type,vol,delay,ui){if(save.mute||!AC||(G&&G.demo&&!ui))return;const n=AC.currentTime+(delay||0);if(!delay){if(lastS[id]&&n-lastS[id]<.06)return;lastS[id]=n;}
- try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+dur);g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+dur+.02);}catch(e){}}
+/* every game sound goes out through one master low cut: deep bass below ~110 Hz is not heard on a phone, it only makes the speaker rattle */
+let MOUT=null;function aOut(){if(!AC)return null;if(!MOUT||MOUT.context!==AC){try{const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;hp.Q.value=.6;hp.connect(AC.destination);MOUT=hp;}catch(e){MOUT=AC.destination;}}return MOUT;}
+/* a short synth blip. Buzzy waves (square/saw) are rounded off with a low-pass, every blip fades in over a few ms (no clicks),
+   and at most 16 play at once during battle so a busy board never turns into a harsh rattle */
+let SFXN=0;
+function tone(id,f1,f2,dur,type,vol,delay,ui){if(save.mute||!AC||(G&&G.demo&&!ui))return;const n=AC.currentTime+(delay||0);if(!delay){if(lastS[id]&&n-lastS[id]<.06)return;lastS[id]=n;}if(!ui&&SFXN>=16)return;
+ try{const o=AC.createOscillator(),g=AC.createGain(),hard=type==='sawtooth'||type==='square',a=Math.min(.006,dur*.2);o.type=type;o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+dur);
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(hard?vol*.8:vol,n+a);g.gain.exponentialRampToValueAtTime(.0001,n+dur);let src=o;
+  if(hard){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(2200,Math.max(380,Math.max(f1,f2)*2.5));lp.Q.value=.5;o.connect(lp);src=lp;}
+  src.connect(g);g.connect(aOut());SFXN++;o.onended=()=>{SFXN=Math.max(0,SFXN-1);try{g.disconnect();}catch(e){}};o.start(n);o.stop(n+dur+.02);}catch(e){}}
 const S={hit:()=>tone('h',620,300,.06,'square',.02),coin:()=>tone('c',990,1480,.08,'triangle',.04),place:()=>tone('p',220,90,.16,'triangle',.12),boom:()=>tone('b',160,45,.22,'sawtooth',.05),
  ow:()=>tone('o',420,140,.3,'sawtooth',.06),sk:()=>tone('s',260,1300,.4,'triangle',.08),up:()=>{tone('u',660,990,.12,'triangle',.06);tone('u2',990,1480,.16,'triangle',.06,.12);},pop:()=>tone('q',500,700,.05,'sine',.05),gun:()=>tone('g',280,90,.09,'square',.035),mag:()=>tone('m',900,180,.14,'sawtooth',.035),sq:()=>tone('z',180,420,.14,'sine',.07),
  jump:()=>tone('j',300,620,.16,'triangle',.05),zap:()=>tone('e',1200,300,.12,'sawtooth',.03),fire:()=>tone('f',140,60,.3,'sawtooth',.05),ice:()=>tone('i',1800,900,.2,'sine',.04),choo:()=>{tone('t1',520,520,.18,'square',.04);tone('t2',660,660,.25,'square',.04,.2);},
@@ -2307,7 +2315,7 @@ function makeIR(c,dur){const sr=c.sampleRate,n=sr*dur|0,b=c.createBuffer(2,n,sr)
  for(let ch=0;ch<2;ch++){const a=b.getChannelData(ch);let y=0;for(let i=0;i<n;i++){const x=Math.random()*2-1;y+=(x-y)*.3;a[i]=i<sr*.012?0:y*Math.exp(-i/sr*3.1)*1.6;}}return b;}
 function makeEngine(c,dest,gain){const E={c};
  const comp=c.createDynamicsCompressor();comp.threshold.value=-15;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.22;
- const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;lp.Q.value=.5;
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;lp.Q.value=.5;
  const out=c.createGain();out.gain.value=gain==null?.95:gain;comp.connect(lp);lp.connect(out);out.connect(dest||c.destination);
  let an=null;if(!dest){an=c.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.7;out.connect(an);}
  const rv=c.createConvolver();rv.buffer=makeIR(c,1.9);const rvg=c.createGain();rvg.gain.value=.55;rv.connect(rvg);rvg.connect(comp);
@@ -2335,9 +2343,9 @@ const LEAD={
   env(g,t,.03,v*.075,.15,.8,dur,.08);lp.connect(g);out(E,D,g,.22);},
  saw(E,D,t,m,dur,v){const f=mf(m),end=t+dur+.5,lp=F(E,'lowpass',3600,.7),g=Gn(E),os=[-14,0,14].map(d=>O(E,'sawtooth',f,t,end,d));
   os.forEach(o=>o.connect(lp));vib(E,os,t,end,5.5,9,.25);env(g,t,.008,v*.06,.2,.72,dur,.07);lp.connect(g);out(E,D,g,.25);},
- gtrl(E,D,t,m,dur,v){const f=mf(m),end=t+dur+.5,pre=Gn(E),ws=E.c.createWaveShaper(),lp=F(E,'lowpass',3000,.9),pk=F(E,'peaking',1000,1),g=Gn(E),os=[-6,6].map(d=>O(E,'sawtooth',f,t,end,d));
+ gtrl(E,D,t,m,dur,v){const f=mf(m),end=t+dur+.5,pre=Gn(E),ws=E.c.createWaveShaper(),lp=F(E,'lowpass',2400,.8),pk=F(E,'peaking',1000,1),g=Gn(E),os=[-6,6].map(d=>O(E,'sawtooth',f,t,end,d));
   os.forEach(o=>{o.detune.setValueAtTime(-45,t);o.detune.linearRampToValueAtTime(0,t+.05);o.connect(pre);});vib(E,os,t,end,5.8,22,.18);
-  pre.gain.value=2.2;ws.curve=E.dist;ws.oversample='2x';pk.gain.value=3;pre.connect(ws);ws.connect(lp);lp.connect(pk);pk.connect(g);env(g,t,.006,v*.06,.3,.8,dur,.07);out(E,D,g,.2);},
+  pre.gain.value=1.6;ws.curve=E.dist;ws.oversample='4x';pk.gain.value=2;pre.connect(ws);ws.connect(lp);lp.connect(pk);pk.connect(g);env(g,t,.006,v*.06,.3,.8,dur,.07);out(E,D,g,.2);},
  sq(E,D,t,m,dur,v){const f=mf(m),end=t+dur+.4,lp=F(E,'lowpass',2800,.7),g=Gn(E),os=[O(E,'square',f,t,end,-5),O(E,'square',f,t,end,5)];
   os.forEach(o=>o.connect(lp));vib(E,os,t,end,6,8,.25);env(g,t,.006,v*.045,.12,.7,dur,.05);lp.connect(g);out(E,D,g,.2);},
  str(E,D,t,m,dur,v){const f=mf(m),end=t+dur+.7,lp=F(E,'lowpass',2600,.6),g=Gn(E),os=[-10,0,10].map(d=>O(E,'sawtooth',f,t,end,d));
@@ -2380,9 +2388,9 @@ const BASS={
  pbass(E,D,t,m,dur,v){const f=mf(m),end=t+Math.min(dur+.4,1.2),lp=F(E,'lowpass',1800,2),g=Gn(E),sg=Gn(E);O(E,'sawtooth',f*2,t,end).connect(lp);lp.frequency.setValueAtTime(1800,t);lp.frequency.setTargetAtTime(380,t,.06);
   sg.gain.value=.7;O(E,'sine',f,t,end).connect(sg);sg.connect(g);lp.connect(g);penv(g,t,v*.17,.22);out(E,D,g,0);}
 };
-function GTR(E,D,t,r,dur,open,v){const end=open?t+dur+.4:t+.28,pre=Gn(E),ws=E.c.createWaveShaper(),lp=F(E,'lowpass',open?2600:1400,2.2),g=Gn(E);
+function GTR(E,D,t,r,dur,open,v){const end=open?t+dur+.4:t+.28,pre=Gn(E),ws=E.c.createWaveShaper(),lp=F(E,'lowpass',open?2000:1150,.9),g=Gn(E);
 (open?[[0,-10],[0,10],[7,0],[12,0]]:[[0,0],[7,0],[12,0]]).forEach(([iv,d])=>O(E,'sawtooth',mf(r+iv),t,end,d).connect(pre));
- pre.gain.value=1.5;ws.curve=E.dist;ws.oversample=open?'2x':'none';pre.connect(ws);ws.connect(lp);lp.connect(g);
+ pre.gain.value=1.15;ws.curve=E.dist;ws.oversample='4x';pre.connect(ws);ws.connect(lp);lp.connect(g);
  if(open)env(g,t,.004,v*.05,.5,.7,dur,.08);else penv(g,t,v*.055,.05);out(E,D,g,.12,open?0:0);}
 const DRUM={
  k(E,D,t){sweep(E,D,t,170,44,.11,.6,.1,.03);sweep(E,D,t,95,60,.05,.14,.03,0,'triangle');},
@@ -2455,11 +2463,11 @@ function bgmStart(key){const t=AC.currentTime;
  if(BGM.g){const g=BGM.g;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);}catch(e){}setTimeout(()=>{try{g.disconnect();}catch(e){}},1200);}
  if(BGM.hq){const b=BGM.hq.bus;[b.dry,b.wet].forEach(g=>{try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);}catch(e){}});setTimeout(()=>{try{b.dry.disconnect();b.wet.disconnect();}catch(e){}},1200);BGM.hq=null;}
  BGM.key=key;BGM.g=null;BGM.d=null;if(!key)return;
- if(key.startsWith('hq')){try{if(!BGM.E){BGM.hv=AC.createGain();BGM.hv.gain.value=0;BGM.hv.connect(AC.destination);BGM.E=HQM.makeEngine(AC,BGM.hv,HQ_GAIN);}
+ if(key.startsWith('hq')){try{if(!BGM.E){BGM.hv=AC.createGain();BGM.hv.gain.value=0;BGM.hv.connect(aOut());BGM.E=HQM.makeEngine(AC,BGM.hv,HQ_GAIN);}
   BGM.hq={C:HQM.song(+key.slice(2)),bus:BGM.E.bus(),step:0,next:t+.15};}catch(e){BGM.hq=null;}BGM.lv=-1;return;}
  let sk=key,tr=0,bf=1,lead=null;if(key.startsWith('st')){const si=+key.slice(2);sk=si<4?'stA':si<8?'stB':'stC';tr=[0,2,-2,3][si%4];bf=1+.03*(si%4);lead=[null,'triangle',null,'square'][si%4];}
  BGM.d=songData(sk);BGM.tr=tr;BGM.bf=bf;BGM.lead=lead;
- const g=AC.createGain();g.gain.setValueAtTime(0,t);g.connect(AC.destination);BGM.g=g;BGM.lv=-1;BGM.next=t+.15;BGM.step=0;}
+ const g=AC.createGain();g.gain.setValueAtTime(0,t);g.connect(aOut());BGM.g=g;BGM.lv=-1;BGM.next=t+.15;BGM.step=0;}
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function bVoice(dest,t,m,d,w,v,cut,pluck){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(mf(m),t);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);if(pluck)g.gain.exponentialRampToValueAtTime(v*pluck,t+Math.max(.03,d));else g.gain.setValueAtTime(v,t+Math.max(.03,d-.04));g.gain.exponentialRampToValueAtTime(.0004,t+d+.09);
@@ -3072,7 +3080,7 @@ function dpClose(ok){const p=DP;if(!p)return;DP=null;if(ok){setTimeout(()=>{try{
 function dpDraw(b){if(!DP)return;const el=DP.el,hide=paused||!!curOv;el.style.visibility=hide?'hidden':'';if(hide)return;const t=b.pre||0,sm=(a,c)=>{const u=Math.min(1,Math.max(0,(t-a)/(c-a)));return u*u*(3-2*u);};
  el.style.setProperty('--v',sm(0,1.3).toFixed(3));el.style.setProperty('--b',sm(.15,.9).toFixed(3));el.style.setProperty('--t',(sm(.3,.55)*(1-sm(1.5,1.9))).toFixed(3));
  el.style.setProperty('--s',(1+.3*(1-sm(.3,.55))+.03*Math.sin(t*9)).toFixed(3));el.style.setProperty('--c',sm(1.2,2.05).toFixed(3));if(!DP.snd){DP.snd=1;dpSound();}}
-function dpSound(){if(save.mute||!AC||AC.state!=='running')return;try{const ac=AC,t=ac.currentTime+.03,o=ac.createGain();o.gain.value=.9;o.connect(ac.destination);
+function dpSound(){if(save.mute||!AC||AC.state!=='running')return;try{const ac=AC,t=ac.currentTime+.03,o=ac.createGain();o.gain.value=.9;o.connect(aOut());
  [[55,'sine',.16],[82.4,'triangle',.045]].forEach(([f,ty,v])=>{const s=ac.createOscillator(),g=ac.createGain();s.type=ty;s.frequency.setValueAtTime(f,t);s.frequency.linearRampToValueAtTime(f*1.5,t+BPRE);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+1.4);g.gain.linearRampToValueAtTime(0,t+BPRE+.3);s.connect(g);g.connect(o);s.start(t);s.stop(t+BPRE+.4);});
  const n=ac.createBuffer(1,ac.sampleRate*2.6|0,ac.sampleRate),nd=n.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=n;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(200,t);f.frequency.exponentialRampToValueAtTime(1300,t+BPRE);
  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+BPRE*.9);g.gain.linearRampToValueAtTime(0,t+BPRE+.15);s.connect(f);f.connect(g);g.connect(o);s.start(t);s.stop(t+BPRE+.3);
@@ -3584,7 +3592,7 @@ function drOverlay(d,lt){const c=d.ox,w=d.oc.width,h=d.oc.height,t=d.t,k=Math.mi
  c.globalAlpha=1;}
 
 /* ---------- sound: koto, shakuhachi, taiko, rin, wind and a low drone (no high percussion) ---------- */
-function drAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q||DRQ3,t0=ac.currentTime+.06-(off||0),at=x=>t0+x,out=ac.createGain(),cmp=ac.createDynamicsCompressor();out.gain.value=.9;out.connect(cmp);cmp.connect(ac.destination);d.au={out};
+function drAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q||DRQ3,t0=ac.currentTime+.06-(off||0),at=x=>t0+x,out=ac.createGain(),cmp=ac.createDynamicsCompressor();out.gain.value=.9;out.connect(cmp);cmp.connect(aOut());d.au={out};
  const rv=ac.createConvolver(),len=ac.sampleRate*2.8|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const o=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp=lp*.55+(Math.random()*2-1)*.45;o[i]=lp*Math.pow(1-i/len,3);}}rv.buffer=ir;const rg=ac.createGain();rg.gain.value=.6;rv.connect(rg);rg.connect(out);
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  const bus=(dry,wet)=>{const g=ac.createGain();g.gain.value=dry;g.connect(out);const s=ac.createGain();s.gain.value=wet;g.connect(s);s.connect(rv);return g;},MU=bus(1,.55),FX=bus(1,.3),BL=bus(.8,.95);
@@ -3748,7 +3756,7 @@ function drawWaru(c,k,x,p){if(x.t<0)return;const u=x.t/x.life,q=drEo(Math.min(1,
 S.waru=()=>{if(save.mute||!AC)return;const ac=AC,n=ac.currentTime+.01;for(let i=0;i<4;i++){const t=n+i*.085,f0=210+((i*53)%4)*28;try{const o=ac.createOscillator(),g=ac.createGain(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter();
  o.type='sawtooth';o.frequency.setValueAtTime(f0*1.25,t);o.frequency.exponentialRampToValueAtTime(f0*.8,t+.12);f1.type='bandpass';f1.Q.value=5;f1.frequency.setValueAtTime(820,t);f1.frequency.linearRampToValueAtTime(480,t+.11);
  f2.type='bandpass';f2.Q.value=7;f2.frequency.setValueAtTime(1250,t);f2.frequency.linearRampToValueAtTime(1800,t+.11);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+.14);
- o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.16);}catch(e){}}
+ o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g);g.connect(aOut());o.start(t);o.stop(t+.16);}catch(e){}}
  tone('wrB',110,55,.4,'sine',.14);};
 S.dmamaIn=()=>{tone('dmA',73,70,2.6,'sawtooth',.05);tone('dmB',110,104,2.2,'triangle',.06,.05);tone('dmC',92,38,1.2,'sine',.4,1.2);setTimeout(()=>{try{S.waru();}catch(e){}},1500);};
 
@@ -3824,7 +3832,7 @@ function dvOver(d){const c=d.ox,w=d.oc.width,h=d.oc.height,t=d.t,Q=d.Q,k=Math.mi
  c.globalAlpha=1;}
 
 /* ---------- score: organ, choir, drone, booms, thunder and がみがみ voices (no high percussion) ---------- */
-function dvAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,t0=ac.currentTime+.06-(off||0),at=x=>t0+x,out=ac.createGain(),cmp=ac.createDynamicsCompressor();out.gain.value=.9;out.connect(cmp);cmp.connect(ac.destination);d.au={out};
+function dvAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,t0=ac.currentTime+.06-(off||0),at=x=>t0+x,out=ac.createGain(),cmp=ac.createDynamicsCompressor();out.gain.value=.9;out.connect(cmp);cmp.connect(aOut());d.au={out};
  const rv=ac.createConvolver(),len=ac.sampleRate*2.6|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const o=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp=lp*.6+(Math.random()*2-1)*.4;o[i]=lp*Math.pow(1-i/len,3);}}rv.buffer=ir;const rg=ac.createGain();rg.gain.value=.55;rv.connect(rg);rg.connect(out);
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  const bus=(dry,wet)=>{const g=ac.createGain();g.gain.value=dry;g.connect(out);const s=ac.createGain();s.gain.value=wet;g.connect(s);s.connect(rv);return g;},MU=bus(1,.5),FX=bus(1,.3),VO=bus(.9,.35);
@@ -3987,7 +3995,7 @@ function rtOver(d){const c=d.ox,w=d.oc.width,h=d.oc.height,t=d.t,Q=d.Q,k=Math.mi
 
 /* ---------- score: an original ~132 BPM toy-box dance tune (G major). Kick, bouncy bass, plucks, a bell hook and
    train whistles — no hi-hats or bright noise ticks. The beat grid is fitted to the film. ---------- */
-function rtAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,bl=rtBL(),t0=ac.currentTime+.06-(off||0),at=x=>t0+x,bt=b=>t0+rtBt(b),out=ac.createGain(),cmp=ac.createDynamicsCompressor();out.gain.value=.85;out.connect(cmp);cmp.connect(ac.destination);d.au={out};
+function rtAudio(d,off){if(save.mute||!AC)return;const ac=AC,Q=d.Q,bl=rtBL(),t0=ac.currentTime+.06-(off||0),at=x=>t0+x,bt=b=>t0+rtBt(b),out=ac.createGain(),cmp=ac.createDynamicsCompressor();out.gain.value=.85;out.connect(cmp);cmp.connect(aOut());d.au={out};
  const rv=ac.createConvolver(),len=ac.sampleRate*1.6|0,ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const o=ir.getChannelData(ch);let lp=0;for(let i=0;i<len;i++){lp=lp*.55+(Math.random()*2-1)*.45;o[i]=lp*Math.pow(1-i/len,3.2);}}rv.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;rv.connect(rg);rg.connect(out);
  const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
  const bus=(dry,wet)=>{const g=ac.createGain();g.gain.value=dry;g.connect(out);const s=ac.createGain();s.gain.value=wet;g.connect(s);s.connect(rv);return g;},DR=bus(1,.06),BS=bus(1,0),MU=bus(1,.28),LD=bus(1,.38),FX=bus(1,.3);
