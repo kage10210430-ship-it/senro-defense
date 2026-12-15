@@ -12,6 +12,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="せんろ">
+<meta name="description" content="線路ぞいに武器を置いて、ジュースをねらう敵から守る、かわいい3Dタワーディフェンス。インストールなしで、スマホのブラウザですぐ遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="せんろディフェンス">
+<meta property="og:title" content="せんろディフェンス">
+<meta property="og:description" content="線路ぞいに武器を置いて、ジュースをねらう敵から守る、かわいい3Dタワーディフェンス。インストールなしで、スマホのブラウザですぐ遊べます。">
+<meta property="og:url" content="https://kage10210430-ship-it.github.io/senro-defense/">
+<meta property="og:image" content="https://kage10210430-ship-it.github.io/senro-defense/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="せんろディフェンスのゲーム画面">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -381,6 +393,13 @@ body.bi .hud,body.bi .dock{filter:brightness(.38) saturate(.6)}
 .dskip:active{transform:scale(.95)}
 .drama.sk .dskip{animation:none;opacity:0;pointer-events:none;transition:opacity .2s}
 @keyframes dskIn{to{opacity:1}}
+
+/* hint shown when the game is opened inside an app's built-in browser */
+.iab{position:fixed;z-index:97;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 4px);width:min(94vw,460px);background:#fff;color:#3a332a;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);
+ padding:12px 46px 12px 16px;font-weight:700;font-size:13.5px;line-height:1.55}
+.iab b{display:block;color:#2c7440;font-size:15.5px;font-weight:900;margin-bottom:3px}
+.iab button{position:absolute;top:7px;right:7px;width:36px;height:36px;border:0;border-radius:50%;background:#f1ece2;color:#6b6155;font:900 20px/1 inherit;cursor:pointer}
+body:not([data-ov=title]):not([data-ov=name]) .iab{display:none}
 </style>
 </head>
 <body>
@@ -4401,6 +4420,12 @@ $('#bTheater').addEventListener('click',openTheater);
 ['#bThOk','#bThBack'].forEach(q=>$(q).addEventListener('click',()=>{S.ui();showOv('title');}));
 document.querySelectorAll('#ov-theater .thc').forEach(b=>b.addEventListener('click',()=>thPlay(b.dataset.f)));
 
+/* opened inside Instagram / LINE / Facebook and the like: suggest the phone's own browser (home-screen install, saves that stick) */
+(()=>{try{const ua=navigator.userAgent||'',m=/Instagram/i.test(ua)?'インスタ':/\bLine\//i.test(ua)?'LINE':/FBAN|FBAV|FB_IAB/i.test(ua)?'Facebook':/TikTok|musical_ly|BytedanceWebview/i.test(ua)?'TikTok':/Twitter/i.test(ua)?'X':'';
+ if(!m)return;try{if(sessionStorage.getItem('iabX'))return;}catch(e){}
+ const d=document.createElement('div');d.className='iab';d.setAttribute('role','note');
+ d.innerHTML='<b>ブラウザで ひらくと もっと べんり！</b><span>'+m+'の なかで ひらいているよ。右上の「…」から「ブラウザで開く」を えらぶと、ホーム画面に ついかできて、セーブも きえにくく なるよ。</span><button type="button" aria-label="とじる">×</button>';
+ d.querySelector('button').addEventListener('click',()=>{d.remove();try{sessionStorage.setItem('iabX','1');}catch(e){}});document.body.appendChild(d);}catch(e){}})();
 window.claude?.hot?.snapshot?.(()=>({save,game:G&&!G.demo&&G.mode==='play'?G:null}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 
